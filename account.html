@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="menubar.css?v=mb13">
 
   <!-- Page CSS -->
-  <link rel="stylesheet" href="account.css?v=1">
+  <link rel="stylesheet" href="account.css?v=2">
 
   <!-- Cart drawer styles -->
   <link rel="stylesheet" href="cart.css?v=2">
@@ -53,7 +53,10 @@
         </form>
 
         <form class="account-form" id="formSignup" data-pane="signup" hidden novalidate>
-          <label>NAME <input type="text" name="name" autocomplete="given-name" required></label>
+          <div class="account-row">
+            <label>FIRST NAME <input type="text" name="first" autocomplete="given-name" required></label>
+            <label>LAST NAME <input type="text" name="last" autocomplete="family-name" required></label>
+          </div>
           <label>EMAIL <input type="email" name="email" autocomplete="email" required></label>
           <label>PASSWORD <input type="password" name="password" autocomplete="new-password" minlength="6" required></label>
           <p class="account-hint">min 6 characters.</p>
@@ -110,6 +113,6 @@
   <!-- scripts -->
   <script src="menubar.js?v=mb28" defer></script>
   <script src="cart.js?v=10" defer></script>
-  <script type="module" src="account-page.js?v=1"></script>
+  <script type="module" src="account-page.js?v=2"></script>
 </body>
 </html>

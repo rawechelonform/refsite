@@ -47,9 +47,11 @@ function wire(formId, run) {
 
 wire("formSignin", ({ email, password }) => acct.signIn(email.trim(), password));
 
-wire("formSignup", ({ name, email, password }) => {
-  if (!name.trim()) throw new Error("ENTER YOUR NAME.");
-  return acct.signUp(name.trim(), email.trim(), password);
+wire("formSignup", ({ first, last, email, password }) => {
+  if (!first.trim()) throw new Error("ENTER YOUR FIRST NAME.");
+  if (!last.trim()) throw new Error("ENTER YOUR LAST NAME.");
+  // saved as "First Last"; the menubar shows the first name
+  return acct.signUp(first.trim() + " " + last.trim(), email.trim(), password);
 });
 
 wire("formForgot", async ({ email }, form) => {

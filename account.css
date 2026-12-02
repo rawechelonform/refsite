@@ -122,7 +122,20 @@ body {
   font-size: 10px;
   color: var(--muted);
 }
+/* first + last name side by side (stacked on narrow phones) */
+.account-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 380px) {
+  .account-row { grid-template-columns: 1fr; }
+}
+
 .account-form input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 8px 10px;
   border: 1px solid rgba(255,255,255,0.3);
   background: rgba(0,0,0,0.5);
@@ -198,4 +211,43 @@ body {
 @media (max-width: 600px) {
   .account-shell { margin-top: 2vh; padding: 0 14px; }
   .account-panel { padding: 18px 16px 20px; }
+}
+
+/* =========================
+   MENUBAR: see-through, same as the common hall (shop) page
+   ========================= */
+
+body.menu-transparent {
+  --chrome: rgba(255,255,255,0.70);
+}
+
+body.menu-transparent .top-margin {
+  background: transparent !important;
+}
+
+body.menu-transparent .site-header {
+  background:
+    linear-gradient(var(--chrome), var(--chrome)) top/100% var(--linew) no-repeat,
+    linear-gradient(var(--chrome), var(--chrome)) bottom/100% var(--linew) no-repeat,
+    linear-gradient(to right, var(--chrome), var(--chrome)) left/var(--linew) 100% no-repeat,
+    linear-gradient(to left,  var(--chrome), var(--chrome)) right/var(--linew) 100% no-repeat,
+    transparent !important;
+}
+
+body.menu-transparent .menu > li {
+  border-left-color: var(--chrome);
+}
+
+body.menu-transparent .menu-link,
+body.menu-transparent .brand-link {
+  color: #fff;
+  background: transparent !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.45);
+}
+
+body.menu-transparent .menu-link:hover,
+body.menu-transparent .menu-link.is-current:hover,
+body.menu-transparent .brand-link:hover {
+  background: rgba(255,255,255,0.18) !important;
+  color: #fff !important;
 }
