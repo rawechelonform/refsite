@@ -1,14 +1,14 @@
 // menubar.js  
 
 (function () {
-  const VER = 'mb27';
+  const VER = 'mb28';
 
   async function injectMenu() {
     const slot = document.querySelector('[data-menubar]');
     if (!slot) return;
 
     try {
-      const res = await fetch(`menubar_x.html?v=${VER}&t=${Date.now()}`, { cache: 'no-cache' });
+      const res = await fetch(`menubar.html?v=${VER}&t=${Date.now()}`, { cache: 'no-cache' });
       if (!res.ok) return;
 
       const tmp = document.createElement('div');
@@ -21,6 +21,9 @@
 
       // 🔔 Tell other scripts (like cart.js) that the menubar is ready
       window.dispatchEvent(new Event('ref-menubar-ready'));
+
+      // Accounts: fills in SIGN IN / the user's name (loaded once per page)
+      import('./account.js?v=1').catch((e) => console.error('[menubar] account', e));
     } catch (_) {}
   }
 

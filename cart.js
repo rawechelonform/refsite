@@ -293,7 +293,7 @@
 
   /* ---------- checkout (GET navigation) ---------- */
 
-  function handleCheckoutClick() {
+  async function handleCheckoutClick() {
     const items = readCart();
     if (!items.length) return;
 
@@ -318,6 +318,15 @@
         })),
         cancelUrl: window.location.href,
       };
+
+      // Signed in? Send proof of who it is, so the order is saved to their
+      // account's order history. Guests check out exactly as before.
+      try {
+        const token = window.refAccount && (await window.refAccount.getIdToken());
+        if (token) payload.idToken = token;
+      } catch (e) {
+        console.warn("[cart] couldn't attach account, checking out as guest", e);
+      }
 
       const encoded = toBase64Url(JSON.stringify(payload));
       window.location.href = `${PAYMENTS_URL}?payload=${encodeURIComponent(encoded)}`;

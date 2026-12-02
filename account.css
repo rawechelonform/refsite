@@ -1,0 +1,201 @@
+/* =========================
+   ACCOUNT.CSS — sign in + order history (matches the product page look)
+   ========================= */
+
+@font-face {
+  font-family: 'FS TI-92 ENO C';
+  src: url('fonts/fs-ti-92-eno-c/fs-ti-92-eno-c.ttf') format('truetype');
+  font-display: swap;
+}
+
+:root {
+  --bg: #000;
+  --fg: #fff;
+  --muted: #aaa;
+  --label: 'FS TI-92 ENO C', monospace;
+  --body: "ocr-a-std", "OCR A Std", "OCR A", monospace;
+}
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  color: var(--fg);
+  background: var(--bg) url('assets/shop/refcafeteria.png') center / cover no-repeat fixed;
+  font: 13px/1.5 var(--body);
+}
+
+.menubar-slot {
+  display: block;
+  height: var(--barh, 32px);
+}
+
+.page {
+  padding: 24px 0 48px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.account-shell {
+  width: 100%;
+  max-width: 560px;
+  padding: 0 24px;
+  box-sizing: border-box;
+  margin-top: 6vh;
+}
+
+.account-panel {
+  background: rgba(0,0,0,0.7);
+  border: 1px solid rgba(255,255,255,0.14);
+  padding: 22px 22px 24px;
+}
+
+.account-title,
+.account-subtitle,
+.account-tab,
+.account-button,
+.account-form label {
+  font-family: var(--label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.account-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: normal;
+}
+.account-subtitle {
+  margin: 26px 0 10px;
+  font-size: 11px;
+  font-weight: normal;
+  color: var(--muted);
+}
+
+.account-note,
+.account-hint {
+  margin: 4px 0 0;
+  color: #bbb;
+  font-size: 12px;
+}
+.account-hint { color: #888; font-size: 11px; margin-top: -6px; }
+
+.account-error { margin: 0; min-height: 16px; color: #ffb0b0; font-size: 11px; }
+.account-msg   { margin: 0; color: #b8f0c0; font-size: 11px; }
+
+/* tabs */
+.account-tabs {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.14);
+}
+.account-tab {
+  padding: 0 0 8px;
+  border: none;
+  background: transparent;
+  color: #777;
+  font-size: 11px;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  margin-bottom: -1px;
+}
+.account-tab.is-current {
+  color: #fff;
+  border-bottom-color: #fff;
+}
+
+/* forms */
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.account-form[hidden] { display: none; }
+.account-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.account-form input {
+  padding: 8px 10px;
+  border: 1px solid rgba(255,255,255,0.3);
+  background: rgba(0,0,0,0.5);
+  color: #fff;
+  font: 13px var(--body);
+  border-radius: 0;
+}
+.account-form input:focus {
+  outline: none;
+  border-color: #fff;
+}
+
+.account-button {
+  align-self: flex-start;
+  padding: 8px 16px;
+  border: 1px solid #fff;
+  background: transparent;
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+}
+.account-button:hover { background: rgba(255,255,255,0.25); }
+.account-button:disabled { opacity: 0.5; cursor: default; }
+
+.account-link-button {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #aaa;
+  font: 11px var(--body);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.account-link-button:hover { color: #fff; }
+
+/* signed in */
+.account-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.account-orders {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.account-order {
+  border-top: 1px solid rgba(255,255,255,0.14);
+  padding-top: 10px;
+}
+.account-order-head {
+  display: flex;
+  justify-content: space-between;
+  color: #fff;
+}
+.account-order-items {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: #ccc;
+  font-size: 12px;
+}
+.account-order-ref {
+  margin: 6px 0 0;
+  color: #666;
+  font-size: 10px;
+  word-break: break-all;
+}
+
+@media (max-width: 600px) {
+  .account-shell { margin-top: 2vh; padding: 0 14px; }
+  .account-panel { padding: 18px 16px 20px; }
+}

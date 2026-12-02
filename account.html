@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>REF · Account</title>
+
+  <!-- Fonts -->
+  <link rel="stylesheet" href="https://use.typekit.net/lcf2pet.css">
+
+  <!-- Shared CSS (load FIRST) -->
+  <link rel="stylesheet" href="menubar.css?v=mb13">
+
+  <!-- Page CSS -->
+  <link rel="stylesheet" href="account.css?v=1">
+
+  <!-- Cart drawer styles -->
+  <link rel="stylesheet" href="cart.css?v=2">
+
+  <style>html,body{margin:0;padding:0}</style>
+</head>
+
+<body class="menu-transparent">
+  <div class="page">
+    <div data-menubar class="menubar-slot"></div>
+
+    <main class="account-shell" aria-label="Account">
+
+      <!-- shown until we know whether someone is signed in -->
+      <section class="account-panel" id="acctLoading">
+        <p class="account-note">loading…</p>
+      </section>
+
+      <!-- not set up yet (no Firebase config) -->
+      <section class="account-panel" id="acctOff" hidden>
+        <h1 class="account-title">ACCOUNT</h1>
+        <p class="account-note">sign-in isn't available yet. you can still shop and check out as a guest.</p>
+      </section>
+
+      <!-- SIGNED OUT: sign in / create account / forgot -->
+      <section class="account-panel" id="acctSignedOut" hidden>
+        <div class="account-tabs" role="tablist">
+          <button type="button" class="account-tab is-current" data-tab="signin" role="tab">SIGN IN</button>
+          <button type="button" class="account-tab" data-tab="signup" role="tab">CREATE ACCOUNT</button>
+        </div>
+
+        <form class="account-form" id="formSignin" data-pane="signin" novalidate>
+          <label>EMAIL <input type="email" name="email" autocomplete="email" required></label>
+          <label>PASSWORD <input type="password" name="password" autocomplete="current-password" required></label>
+          <p class="account-error" aria-live="polite"></p>
+          <button type="submit" class="account-button">SIGN IN</button>
+          <button type="button" class="account-link-button" data-tab="forgot">forgot password?</button>
+        </form>
+
+        <form class="account-form" id="formSignup" data-pane="signup" hidden novalidate>
+          <label>NAME <input type="text" name="name" autocomplete="given-name" required></label>
+          <label>EMAIL <input type="email" name="email" autocomplete="email" required></label>
+          <label>PASSWORD <input type="password" name="password" autocomplete="new-password" minlength="6" required></label>
+          <p class="account-hint">min 6 characters.</p>
+          <p class="account-error" aria-live="polite"></p>
+          <button type="submit" class="account-button">CREATE ACCOUNT</button>
+        </form>
+
+        <form class="account-form" id="formForgot" data-pane="forgot" hidden novalidate>
+          <p class="account-note">enter your email and we'll send a link to reset your password.</p>
+          <label>EMAIL <input type="email" name="email" autocomplete="email" required></label>
+          <p class="account-error" aria-live="polite"></p>
+          <p class="account-msg" aria-live="polite"></p>
+          <button type="submit" class="account-button">SEND RESET LINK</button>
+          <button type="button" class="account-link-button" data-tab="signin">back to sign in</button>
+        </form>
+      </section>
+
+      <!-- SIGNED IN: hello + order history -->
+      <section class="account-panel" id="acctSignedIn" hidden>
+        <div class="account-head">
+          <div>
+            <h1 class="account-title" id="acctName"></h1>
+            <p class="account-note" id="acctEmail"></p>
+          </div>
+          <button type="button" class="account-link-button" id="btnSignOut">sign out</button>
+        </div>
+
+        <h2 class="account-subtitle">ORDER HISTORY</h2>
+        <div id="orders" class="account-orders" aria-live="polite">
+          <p class="account-note">loading orders…</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- CART DRAWER -->
+  <div class="cart-drawer-overlay"></div>
+
+  <aside id="cartPanel" class="cart-drawer" aria-label="Shopping bag">
+    <div class="cart-drawer-header">
+      <h2 class="cart-drawer-title">BAG</h2>
+      <button class="cart-drawer-close" type="button" data-cart-close>CLOSE</button>
+    </div>
+    <div class="cart-drawer-body">
+      <div id="cartItems" class="cart-drawer-items"></div>
+    </div>
+    <div class="cart-drawer-footer">
+      <div class="cart-drawer-total" id="cartItemsCount">items: 0</div>
+      <button class="cart-drawer-checkout" id="cartCheckoutBtn" type="button">CHECKOUT</button>
+    </div>
+  </aside>
+
+  <!-- scripts -->
+  <script src="menubar.js?v=mb28" defer></script>
+  <script src="cart.js?v=10" defer></script>
+  <script type="module" src="account-page.js?v=1"></script>
+</body>
+</html>

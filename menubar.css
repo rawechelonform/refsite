@@ -139,6 +139,17 @@ button.menu-link {
   transform: translateY(var(--brand-nudge)) !important;
 }
 
+/* REF logo: PNG used as a mask, so it is painted with the link's text color
+   (chrome normally, black on hover, white on menu-transparent pages) */
+.brand-logo {
+  display: block;
+  height: calc(var(--barh) * 0.62);
+  aspect-ratio: 1001 / 671;
+  background-color: currentColor;
+  -webkit-mask: url("assets/Logo/ref-logo.png") center / contain no-repeat;
+          mask: url("assets/Logo/ref-logo.png") center / contain no-repeat;
+}
+
 /* Make ESC label a bit less loud */
 .menu > li.esc-item .menu-link {
   padding: 0 6px;
@@ -184,6 +195,19 @@ button.menu-link {
   display: flex;               /* override display:grid */
   align-items: center;
   justify-content: center;
+}
+
+/* ACCOUNT cell: "SIGN IN" or the user's first name — long names get "…" */
+.menu-link.account-link {
+  min-width: 0;
+  overflow: hidden;
+}
+.menu-link.account-link.is-signed-in {
+  display: block;
+  line-height: var(--barh);
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* ==========================
