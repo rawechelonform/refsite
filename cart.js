@@ -319,6 +319,7 @@
     try {
       const payload = {
         items: items.map((it) => ({
+          id: it.id || "",
           priceId: it.priceId,
           quantity: Number(it.quantity) > 0 ? Number(it.quantity) : 1,
           title: it.title || "",

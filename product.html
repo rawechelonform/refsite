@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="shop-menubar-overrides.css?v=mb8">
 
   <!-- Product page styles -->
-  <link rel="stylesheet" href="product.css?v=p19">
+  <link rel="stylesheet" href="product.css?v=p28">
 
   <!-- Cart drawer styles -->
   <link rel="stylesheet" href="cart.css?v=2">
@@ -60,7 +60,6 @@
 
         <!-- SIZE -->
         <div class="product-field">
-          <div class="product-label">SIZE</div>
           <div class="size-row" id="sizeRow">
             <!-- size buttons + [guide] injected by product.js -->
           </div>
@@ -78,6 +77,16 @@
             <span class="details-label">details</span><span class="no-underline">.</span>
           </button>
           <div class="details-body" id="detailsBody"></div>
+        </div>
+
+        <!-- LIMITED RELEASE / ALL SALES FINAL notice (filled in by product.js:
+             quantity from the sheet's Max Items, date from shop-settings.js) -->
+        <div class="product-policy" id="productPolicy">
+          <p><span class="product-policy-label">LIMITED RELEASE · PRE-ORDER</span>
+            <span id="policyRelease">Each piece is made to order in small batches, and orders ship once production is complete.</span>
+            Thank you for your patience.</p>
+          <p><span class="product-policy-label">ALL SALES FINAL</span>
+            All items are final sale. Please check the size guide before ordering.</p>
         </div>
       </aside>
     </main>
@@ -112,8 +121,9 @@
   </aside>
 
   <script src="menubar.js?v=mb30" defer></script>
+  <script src="shop-settings.js?v=1" defer></script>
   <script src="products-data.js?v=5" defer></script>
-  <script src="product.js?v=17" defer></script>
-  <script src="cart.js?v=12" defer></script>
+  <script src="product.js?v=23" defer></script>
+  <script src="cart.js?v=13" defer></script>
 </body>
 </html>

@@ -89,12 +89,54 @@ function renderOrders(orders) {
     head.children[1].textContent = money(o.total, o.currency);
     card.appendChild(head);
 
+    // status (processing / shipped / refunded …) + tracking if there is one
+    const status = document.createElement("p");
+    status.className = "account-order-status";
+    status.textContent = "status: " + (o.status || "processing");
+    if (o.tracking) {
+      status.append(" · tracking: ");
+      if (/^https?:\/\//i.test(o.tracking)) {
+        const t = document.createElement("a");
+        t.href = o.tracking;
+        t.target = "_blank";
+        t.rel = "noopener";
+        t.textContent = "track package";
+        status.appendChild(t);
+      } else {
+        status.append(o.tracking);
+      }
+    }
+    card.appendChild(status);
+
     const list = document.createElement("ul");
     list.className = "account-order-items";
     o.items.forEach((it) => {
       const li = document.createElement("li");
+      li.className = "account-order-item";
       const bits = [it.size, it.color].filter(Boolean).join(" · ");
-      li.textContent = `${it.quantity} × ${it.name}` + (bits ? ` — ${bits}` : "");
+
+      // photo: by product number, or (older orders) matched by name + colour
+      let id = it.id;
+      if (!id && productsById) {
+        const hit = Object.values(productsById).find((r) =>
+          (r["Title"] || "") === it.name && (!it.color || (r["ColorDescription"] || "") === it.color));
+        if (hit) id = hit["UniqueID"];
+      }
+      if (id) {
+        const a = document.createElement("a");
+        a.className = "account-order-thumb";
+        a.href = "product.html?id=" + encodeURIComponent(id);
+        const img = document.createElement("img");
+        img.src = window.REFProducts.imagePath(id, 1);
+        img.alt = it.name;
+        img.loading = "lazy";
+        img.addEventListener("error", () => a.remove(), { once: true });
+        a.appendChild(img);
+        li.appendChild(a);
+      }
+      const text = document.createElement("span");
+      text.textContent = `${it.quantity} × ${it.name}` + (bits ? ` — ${bits}` : "");
+      li.appendChild(text);
       list.appendChild(li);
     });
     card.appendChild(list);
@@ -115,7 +157,14 @@ async function loadOrders() {
     const token = await acct.getIdToken();
     const res = await fetch(ORDERS_URL, { headers: { Authorization: "Bearer " + token } });
     if (!res.ok) throw new Error("HTTP " + res.status);
-    renderOrders((await res.json()).orders || []);
+    const data = await res.json();
+    if (!productsById) {
+      try {
+        const rows = await window.REFProducts.loadProducts();
+        productsById = Object.fromEntries(rows.map((r) => [r["UniqueID"], r]));
+      } catch { productsById = {}; }
+    }
+    renderOrders(data.orders || []);
   } catch (e) {
     console.error("[account] orders", e);
     box.innerHTML = '<p class="account-note">No orders.</p>'; // couldn't load → no error message

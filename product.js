@@ -77,7 +77,8 @@
     if (!row || !currentProduct) return;
 
     const variants = findVariants(rows, currentProduct);
-    if (!variants.length || variants.length === 1) {
+    // show the swatch even when there's only one colour
+    if (!variants.length) {
       row.innerHTML = "";
       row.style.display = "none";
       return;
@@ -439,9 +440,15 @@
     if (priceEl) window.REFProducts.renderPrice(priceEl, product);
 
     if (colorLabelEl) {
-      colorLabelEl.textContent = colorName
-        ? `COLOR — ${colorName}`
-        : "COLOR";
+      // just the colour name (e.g. "OAT"), in SF Mono
+      colorLabelEl.textContent = "";
+      colorLabelEl.hidden = !colorName;
+      if (colorName) {
+        const name = document.createElement("span");
+        name.className = "product-color-name";
+        name.textContent = colorName;
+        colorLabelEl.appendChild(name);
+      }
     }
 
     window.REFProducts.findImages(product["UniqueID"])
@@ -453,10 +460,45 @@
         const chart = charts[(product["SourceItemNo"] || "").trim().toUpperCase()] || null;
         if (chart) renderSizeOptions(product, chart);
         productRemaining = window.REFProducts.remainingFor(stock, product);
+        setupPolicy(product, productRemaining);
         if (productRemaining <= 0) showSoldOut();
       });
     setupAddToCart(product);
+    setupPolicy(product, Infinity);
     setupDetails(details);
+  }
+
+  // ----- Limited release notice -----
+  // quantity = this item's Max Items (sheet), date = shop-settings.js
+  function setupPolicy(product, remaining) {
+    const release = document.getElementById("policyRelease");
+    if (!release || !product) return;
+
+    const max = parseInt((product["Max Items"] || "").trim(), 10);
+    const date = ((window.REFShopSettings && window.REFShopSettings.batchCloses) || "").trim();
+
+    const parts = [];
+    if (Number.isFinite(max) && max > 0) parts.push(`Only ${max} pieces will be made.`);
+    parts.push(date
+      ? `Each is made to order in this batch, which closes ${date}; orders ship once production is complete.`
+      : "Each is made to order in this batch, and orders ship once production is complete.");
+    release.textContent = parts.join(" ");
+
+    // "6 of 10 remaining" next to the title — only once some have sold, not when sold out
+    const titleEl = document.getElementById("prodTitle");
+    const row = titleEl && titleEl.parentElement;
+    let tag = document.getElementById("titleRemaining");
+    if (Number.isFinite(max) && Number.isFinite(remaining) && remaining > 0 && remaining < max) {
+      if (!tag && row) {
+        tag = document.createElement("span");
+        tag.id = "titleRemaining";
+        tag.className = "product-remaining";
+        titleEl.after(tag);
+      }
+      if (tag) tag.textContent = `${remaining} of ${max} remaining`;
+    } else if (tag) {
+      tag.remove();
+    }
   }
 
   // ----- Init -----

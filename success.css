@@ -59,14 +59,19 @@ body {
 }
 
 .checkout-title {
-  margin: 0 0 10px;
+  margin: 0 0 14px;
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 18px;
+  font-weight: normal;
   text-transform: uppercase;
-  letter-spacing: .06em;
+  letter-spacing: .14em;
 }
 
+/* thank-you message: SF Mono, like the account page notes */
 .checkout-empty {
   margin: 0;
-  color: rgba(255,255,255,0.85);
+  color: #ddd;
+  font: 12px/1.6 ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
 /* optional: link back */

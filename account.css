@@ -67,11 +67,14 @@ body {
 
 .account-title {
   margin: 0;
-  font-size: 15px;
+  font-family: var(--plain);   /* SF Mono, like the notes and email */
+  font-size: 16px;
   font-weight: normal;
 }
 .account-subtitle {
-  margin: 26px 0 10px;
+  margin: 44px 0 14px;   /* space between account info / favorites / order history */
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.35);   /* header line */
   font-size: 11px;
   font-weight: normal;
   color: var(--muted);
@@ -210,23 +213,53 @@ body {
 }
 .account-order {
   border-top: 1px solid rgba(255,255,255,0.14);
-  padding-top: 10px;
+  padding-top: 12px;
+  font-family: var(--plain);   /* SF Mono for all order details */
+  font-size: 12px;
 }
 .account-order-head {
   display: flex;
   justify-content: space-between;
   color: #fff;
 }
+/* first order sits right under the header line — no second line */
+.account-order:first-child { border-top: none; padding-top: 0; }
+
+.account-order-status {
+  margin: 4px 0 0;
+  color: #999;
+  font-size: 11px;
+}
+.account-order-status a { color: #ccc; }
+
 .account-order-items {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
   color: #ccc;
   font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.account-order-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.account-order-thumb {
+  flex: none;
+  width: 48px;
+  line-height: 0;
+}
+.account-order-thumb img {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 .account-order-ref {
-  margin: 6px 0 0;
-  color: #666;
+  margin: 8px 0 0;
+  color: #777;
   font-size: 10px;
   word-break: break-all;
 }
