@@ -157,6 +157,88 @@ body {
     grid-template-columns: 1fr;
     gap: 20px;
   }
+
+  /* Phones ignore `background-attachment: fixed` and stretch the image over
+     the whole (very tall) scrolling page, which zooms it in massively.
+     Pin it to a viewport-sized layer instead so the full room height shows. */
+  body {
+    background: var(--bg);
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    height: 100lvh; /* extend behind Safari's bottom toolbar (no black strip) */
+    z-index: -1;
+    /* Sized by screen WIDTH so the room looks the same on every phone.
+       shop.js measures where the title sits (--hall-title-y) and the
+       position below pins the image's "between ceiling and counter" band
+       (49.5% down the image) to the title's center.
+       Image height = 195vw * 2245/1250 = 350.2vw → 49.5% of it = 173.4vw. */
+    background: var(--bg) url('assets/shop/refcafeteria_vertical3.png')
+      center calc(var(--hall-title-y, 330px) - 173.4vw) / 195vw auto no-repeat;
+    pointer-events: none;
+  }
+
+  /* Title spacing: shop.js sets the margins so the gap from the menubar to
+     the title equals the gap from the title to the first shirt. */
+  .page {
+    --hall-gap: 118px; /* ← change this to move title + shirt together */
+  }
+  .coming-soon {
+    margin-top: 92px;     /* fallback before JS runs */
+    margin-bottom: 80px;  /* fallback before JS runs */
+  }
+  .coming-soon > span {
+    line-height: 1; /* box hugs the letters so the gaps measure true */
+  }
+}
+
+/* Phones/tablets turned sideways: use the original horizontal image,
+   pinned to the screen (same fixed-background fix as portrait). */
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) {
+  body {
+    background: var(--bg);
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    height: 100lvh;
+    z-index: -1;
+    /* 2nd value: higher % = image shifted up (cafeteria higher on screen) */
+    background: var(--bg) url('assets/shop/refcafeteria.png') center 100% / 115% auto no-repeat; /* width vs screen: higher = more zoomed in, can push image higher */
+    pointer-events: none;
+  }
+}
+
+/* Sideways PHONES only (short screens): pull the title + shirts up so the
+   title is visible without scrolling and the shirts peek in at the bottom. */
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .coming-soon {
+    margin-top: 75px;    /* menubar → title */
+    margin-bottom: 75px; /* title → shirts */
+  }
+  .coming-soon > span {
+    line-height: 1;
+  }
+}
+
+/* Bigger phones sideways (Pro Max / Plus): the wider screen makes the zoomed
+   image taller, so it sits a bit high — lower it slightly.
+   Sideways, Safari trims the notch areas off the page width, so a Pro Max
+   is ~830px wide and a regular phone ~750px; 790px splits them.
+   Lower % = image lower. (Smaller phones keep 100%.) */
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (min-width: 790px) {
+  body::before {
+    background-position: center 85%;
+  }
 }
 
 /* =========================

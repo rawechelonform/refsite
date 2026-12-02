@@ -74,3 +74,53 @@
 
   render();
 })();
+
+// Phone layout: equal gaps around "COMMON HALL" + pin the background to it
+(() => {
+  const mq = window.matchMedia("(max-width: 600px)");
+  const title = document.querySelector(".coming-soon");
+  const text = title && title.querySelector("span");
+  const grid = document.getElementById("shopGrid");
+  if (!title || !text || !grid) return;
+
+  function layout() {
+    if (!mq.matches) {
+      title.style.marginTop = "";
+      title.style.marginBottom = "";
+      document.body.style.removeProperty("--hall-title-y");
+      return;
+    }
+    const menu = document.querySelector(".site-header");
+    const gap = parseFloat(getComputedStyle(title).getPropertyValue("--hall-gap")) || 118;
+    const scrollY = window.scrollY;
+
+    // Equalize: menubar → title  ==  title → first shirt
+    // (only at the top of the page — the menubar is sticky, so once you
+    //  scroll its position no longer reflects the layout)
+    if (menu && scrollY < 1) {
+      const menuBottom = menu.getBoundingClientRect().bottom;
+      const t = text.getBoundingClientRect();
+      const mt = parseFloat(getComputedStyle(title).marginTop) || 0;
+      title.style.marginTop = Math.max(0, mt + gap - (t.top - menuBottom)) + "px";
+    }
+    if (scrollY < 1) {
+      const t2 = text.getBoundingClientRect();
+      const mb = parseFloat(getComputedStyle(title).marginBottom) || 0;
+      title.style.marginBottom = Math.max(0, mb + gap - (grid.getBoundingClientRect().top - t2.bottom)) + "px";
+    }
+
+    // Tell the CSS background where the title's center is (page coords)
+    const t3 = text.getBoundingClientRect();
+    const centerY = t3.top + t3.height / 2 + scrollY;
+    document.body.style.setProperty("--hall-title-y", centerY + "px");
+  }
+
+  // Menubar is injected async; fonts change the title size — re-run on all of it
+  const slot = document.querySelector("[data-menubar]");
+  if (slot) new MutationObserver(layout).observe(slot, { childList: true, subtree: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+  window.addEventListener("load", layout);
+  window.addEventListener("resize", layout);
+  mq.addEventListener ? mq.addEventListener("change", layout) : mq.addListener(layout);
+  layout();
+})();
