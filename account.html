@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="menubar.css?v=mb13">
 
   <!-- Page CSS -->
-  <link rel="stylesheet" href="account.css?v=2">
+  <link rel="stylesheet" href="account.css?v=9">
 
   <!-- Cart drawer styles -->
   <link rel="stylesheet" href="cart.css?v=2">
@@ -39,6 +39,7 @@
 
       <!-- SIGNED OUT: sign in / create account / forgot -->
       <section class="account-panel" id="acctSignedOut" hidden>
+        <p class="account-note account-why" id="acctWhy" hidden>sign in or create an account to save favorites.</p>
         <div class="account-tabs" role="tablist">
           <button type="button" class="account-tab is-current" data-tab="signin" role="tab">SIGN IN</button>
           <button type="button" class="account-tab" data-tab="signup" role="tab">CREATE ACCOUNT</button>
@@ -47,6 +48,7 @@
         <form class="account-form" id="formSignin" data-pane="signin" novalidate>
           <label>EMAIL <input type="email" name="email" autocomplete="email" required></label>
           <label>PASSWORD <input type="password" name="password" autocomplete="current-password" required></label>
+          <label class="account-check"><input type="checkbox" name="remember" checked> keep me signed in</label>
           <p class="account-error" aria-live="polite"></p>
           <button type="submit" class="account-button">SIGN IN</button>
           <button type="button" class="account-link-button" data-tab="forgot">forgot password?</button>
@@ -84,9 +86,13 @@
           <button type="button" class="account-link-button" id="btnSignOut">sign out</button>
         </div>
 
+        <h2 class="account-subtitle">FAVORITES</h2>
+        <div id="favorites" class="account-favs" aria-live="polite">
+          <p class="account-note">loading favorites…</p>
+        </div>
+
         <h2 class="account-subtitle">ORDER HISTORY</h2>
         <div id="orders" class="account-orders" aria-live="polite">
-          <p class="account-note">loading orders…</p>
         </div>
       </section>
 
@@ -111,8 +117,9 @@
   </aside>
 
   <!-- scripts -->
-  <script src="menubar.js?v=mb28" defer></script>
-  <script src="cart.js?v=10" defer></script>
-  <script type="module" src="account-page.js?v=2"></script>
+  <script src="menubar.js?v=mb30" defer></script>
+  <script src="products-data.js?v=5" defer></script>
+  <script src="cart.js?v=12" defer></script>
+  <script type="module" src="account-page.js?v=13"></script>
 </body>
 </html>

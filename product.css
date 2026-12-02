@@ -218,20 +218,22 @@ body {
   padding: 2px 0;
   border: none;
   background: transparent;
-  color: #ddd;
-  font-family: 'FS TI-92 ENO C', monospace;
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  color: #bbb;
+  /* SF Mono (Apple's monospaced system font), small */
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 10px;
+  font-weight: normal;
+  letter-spacing: 0;
+  text-transform: lowercase;
   cursor: pointer;
 }
 .size-guide-link:hover,
 .size-guide-link:focus-visible {
   color: #fff;
 }
-/* plainer font for the [ ] (same idea as the shop grid) */
+/* brackets: same font as the word now */
 .size-guide-link .bracket {
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-weight: 300;
+  font: inherit;
   letter-spacing: 0;
 }
 
@@ -496,3 +498,36 @@ body.menu-transparent .brand-link:hover {
   color: #888;
   font-weight: normal;
 }
+
+/* ===== Favorite bookmark ===== */
+.fav-heart {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: var(--heart-grey, #aaa);   /* not saved: the site's grey */
+  line-height: 0;
+  cursor: pointer;
+  transition: transform .12s ease, color .12s ease;
+}
+.fav-heart.is-fav { color: #000; }  /* saved: black */
+.fav-heart svg { display: block; }
+.fav-heart:hover { transform: scale(1.12); }
+.fav-heart:active { transform: scale(0.92); }
+.fav-heart:focus-visible { outline: 1px dashed #000; outline-offset: 2px; }
+
+/* product page: bookmark sits at the right end of the title row (dark panel) */
+.product-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.product-title-row .fav-heart {
+  position: static;
+  flex: none;
+}
+.product-title-row .fav-heart.is-fav { color: #fff; }  /* saved: white on the dark panel */

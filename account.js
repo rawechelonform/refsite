@@ -50,7 +50,7 @@ const ready$ = (async () => {
   ]);
   const app = initializeApp(firebaseConfig);
   const instance = auth.getAuth(app);
-  api = { ...auth, auth: instance };
+  api = { ...auth, auth: instance, app };
   await new Promise((resolve) => {
     auth.onAuthStateChanged(instance, (user) => {
       current = user;
@@ -86,6 +86,7 @@ window.refAccount = {
   configured,
   get user() { return current; },
   get ready() { return ready; },
+  get app() { return api ? api.app : null; }, // Firebase app (favorites.js uses it for Firestore)
   whenReady: () => ready$,
   firstName: () => firstName(current),
   friendlyError: friendly,
@@ -102,8 +103,11 @@ window.refAccount = {
     return current ? current.getIdToken() : null;
   },
 
-  async signIn(email, password) {
+  // remember = true → stay signed in on this device until they sign out
+  // remember = false → signed out when the browser tab/window closes
+  async signIn(email, password, remember = true) {
     const a = need();
+    await a.setPersistence(a.auth, remember ? a.browserLocalPersistence : a.browserSessionPersistence);
     await a.signInWithEmailAndPassword(a.auth, email, password);
   },
 

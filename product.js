@@ -45,7 +45,15 @@
 
   // ----- Rendering -----
 
-  function renderImages(files, title) {
+  // Favorite heart (favorites.js loads on demand; heart appears once it's ready)
+  function addHeart(container, id) {
+    const put = () => container.appendChild(window.refFavorites.heartButton(id));
+    if (window.refFavorites) put();
+    else window.addEventListener("ref-favorites-ready", put, { once: true });
+  }
+  import("./favorites.js?v=7").catch((e) => console.error("[favorites]", e));
+
+  function renderImages(files, title, id) {
     const stack = document.getElementById("imageStack");
     if (!stack) return;
 
@@ -417,7 +425,17 @@
     const details   = product["Details"] || "";
     const colorName = product["ColorDescription"] || "";
 
-    if (titleEl) titleEl.textContent = title;
+    if (titleEl) {
+      titleEl.textContent = title;
+      // heart at the right end of the title row
+      if (!titleEl.parentElement.classList.contains("product-title-row")) {
+        const row = document.createElement("div");
+        row.className = "product-title-row";
+        titleEl.replaceWith(row);
+        row.appendChild(titleEl);
+        addHeart(row, product["UniqueID"]);
+      }
+    }
     if (priceEl) window.REFProducts.renderPrice(priceEl, product);
 
     if (colorLabelEl) {
@@ -427,7 +445,7 @@
     }
 
     window.REFProducts.findImages(product["UniqueID"])
-      .then((images) => renderImages(images, title));
+      .then((images) => renderImages(images, title, product["UniqueID"]));
     renderColorOptions(product, rows);
     renderSizeOptions(product, null);
     Promise.all([window.REFProducts.loadSizeCharts(), window.REFProducts.loadStock()])

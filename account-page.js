@@ -1,5 +1,6 @@
 // account-page.js — account.html: sign in / create account / forgot, and order history
-import "./account.js?v=1"; // same URL menubar.js loads → shared, not loaded twice
+import "./account.js?v=3"; // same URL menubar.js loads → shared, not loaded twice
+import "./favorites.js?v=7";
 
 const ORDERS_URL = "https://ref-payments-backend.vercel.app/api/orders";
 const acct = window.refAccount;
@@ -45,7 +46,8 @@ function wire(formId, run) {
   });
 }
 
-wire("formSignin", ({ email, password }) => acct.signIn(email.trim(), password));
+wire("formSignin", ({ email, password, remember }) =>
+  acct.signIn(email.trim(), password, remember === "on"));
 
 wire("formSignup", ({ first, last, email, password }) => {
   if (!first.trim()) throw new Error("ENTER YOUR FIRST NAME.");
@@ -72,7 +74,7 @@ function renderOrders(orders) {
   const box = $("orders");
   box.innerHTML = "";
   if (!orders.length) {
-    box.innerHTML = '<p class="account-note">no orders yet. orders you place while signed in show up here.</p>';
+    box.innerHTML = '<p class="account-note">No orders.</p>';
     return;
   }
   orders.forEach((o) => {
@@ -108,7 +110,7 @@ function renderOrders(orders) {
 
 async function loadOrders() {
   const box = $("orders");
-  box.innerHTML = '<p class="account-note">loading orders…</p>';
+  box.innerHTML = "";
   try {
     const token = await acct.getIdToken();
     const res = await fetch(ORDERS_URL, { headers: { Authorization: "Bearer " + token } });
@@ -116,9 +118,165 @@ async function loadOrders() {
     renderOrders((await res.json()).orders || []);
   } catch (e) {
     console.error("[account] orders", e);
-    box.innerHTML = '<p class="account-error">couldn\'t load your orders right now. try again later.</p>';
+    box.innerHTML = '<p class="account-note">No orders.</p>'; // couldn't load → no error message
   }
 }
+
+// ----- favorites -----
+let productsById = null;
+let stockCache = null;
+
+// Add one of this item, in this size, to the bag (same rules as the product page)
+function addToBag(row, size, remaining) {
+  let cart;
+  try {
+    cart = JSON.parse(localStorage.getItem("ref_cart") || "[]");
+    if (!Array.isArray(cart)) cart = [];
+  } catch { cart = []; }
+
+  const priceId = row["StripePriceId"] || "";
+  const inBag = cart.filter((it) => it.priceId === priceId)
+    .reduce((n, it) => n + (Number(it.quantity) || 1), 0);
+  if (inBag + 1 > remaining) {
+    return remaining <= 0 ? "sold out." : `only ${remaining} left — your bag already has ${inBag}.`;
+  }
+
+  const color = row["ColorDescription"] || "";
+  const existing = cart.find((it) => it.priceId === priceId && it.size === size && (it.color || "") === color);
+  if (existing) existing.quantity = (existing.quantity || 1) + 1;
+  else cart.push({
+    id: row["UniqueID"] || "",
+    priceId,
+    title: row["Title"] || "",
+    displayPrice: row["Price"] || "",
+    file: window.REFProducts.cartImageFile(row["UniqueID"]),
+    size,
+    color,
+    colorCode: "",
+    quantity: 1,
+  });
+  localStorage.setItem("ref_cart", JSON.stringify(cart));
+  if (window.refCart) {
+    if (typeof window.refCart.render === "function") window.refCart.render();
+    if (typeof window.refCart.openPanelTemporarily === "function") window.refCart.openPanelTemporarily(3000);
+  }
+  return "";
+}
+
+function availableSizes(row) {
+  const P = window.REFProducts;
+  return P.SIZE_ORDER.filter((size) => {
+    const col = Object.keys(row).find((k) => P.normSize(k) === size);
+    const v = col ? (row[col] || "").trim() : "";
+    return v && v !== "0";
+  });
+}
+
+async function renderFavorites(ids) {
+  const box = $("favorites");
+  if (!box) return;
+  if (!ids.length) {
+    box.innerHTML = '<p class="account-note">No saved items.</p>';
+    return;
+  }
+  if (!productsById) {
+    try {
+      const rows = await window.REFProducts.loadProducts();
+      productsById = Object.fromEntries(rows.map((r) => [r["UniqueID"], r]));
+    } catch { productsById = {}; }
+  }
+  if (!stockCache) stockCache = window.REFProducts.loadStock().catch(() => ({}));
+  const stock = await stockCache;
+
+  box.innerHTML = "";
+  ids.forEach((id) => {
+    const row = productsById[id];
+    if (!row) return; // item no longer in the shop
+    const href = "product.html?id=" + encodeURIComponent(id);
+    const color = (row["ColorDescription"] || "").trim();
+    const name = [row["Title"], (row["StyleCode"] || "").replace(/_/g, " "), color ? `[${color}]` : ""]
+      .filter(Boolean).join(" ");
+    const remaining = window.REFProducts.remainingFor(stock, row);
+    const sizes = availableSizes(row);
+
+    const card = document.createElement("article");
+    card.className = "account-fav";
+
+    // photo — flips to the back (photo 2) on hover, like the common hall
+    const media = document.createElement("a");
+    media.className = "account-fav-media";
+    media.href = href;
+    const img = document.createElement("img");
+    img.src = window.REFProducts.imagePath(id, 1);
+    img.alt = name;
+    img.loading = "lazy";
+    const back = document.createElement("img");
+    back.className = "account-fav-back";
+    back.src = window.REFProducts.imagePath(id, 2);
+    back.alt = "";
+    back.setAttribute("aria-hidden", "true");
+    back.loading = "lazy";
+    back.addEventListener("error", () => back.remove(), { once: true });
+    media.append(img, back);
+
+    // name + bookmark on one row
+    const head = document.createElement("div");
+    head.className = "account-fav-row";
+    const label = document.createElement("a");
+    label.className = "account-fav-name";
+    label.href = href;
+    label.textContent = name;
+    head.append(label, window.refFavorites.heartButton(id));
+
+    const price = document.createElement("div");
+    price.className = "account-fav-price";
+    window.REFProducts.renderPrice(price, row);
+
+    // ADD → pick a size → into the bag
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "account-fav-add";
+    const soldOut = remaining <= 0 || !sizes.length;
+    add.textContent = soldOut ? "SOLD OUT" : "ADD";
+    add.disabled = soldOut;
+
+    const picker = document.createElement("div");
+    picker.className = "account-fav-sizes";
+    picker.hidden = true;
+    const msg = document.createElement("p");
+    msg.className = "account-fav-msg";
+
+    sizes.forEach((size) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = size;
+      b.addEventListener("click", () => {
+        const err = addToBag(row, size, remaining);
+        msg.textContent = err || `added ${size} to bag.`;
+        if (!err) {
+          picker.hidden = true;
+          add.hidden = false;
+        }
+      });
+      picker.appendChild(b);
+    });
+
+    add.addEventListener("click", () => {
+      msg.textContent = "";
+      add.hidden = true;
+      picker.hidden = false;
+    });
+
+    card.append(media, head, price, add, picker, msg);
+    box.appendChild(card);
+  });
+  if (!box.children.length) {
+    box.innerHTML = '<p class="account-note">No saved items.</p>';
+  }
+}
+window.refFavorites.onChange((ids) => {
+  if (!$("acctSignedIn").hidden) renderFavorites(ids);
+});
 
 // ----- react to sign in / out -----
 if (!acct.configured) {
@@ -128,11 +286,29 @@ if (!acct.configured) {
     if (!user) {
       showPanel("acctSignedOut");
       if (location.hash === "#signup") showTab("signup");
+      if (new URLSearchParams(location.search).get("next")) {
+        const note = $("acctWhy");
+        if (note) note.hidden = false;
+      }
+      return;
+    }
+    // came here from a heart (account.html?next=…) → save it, then go back
+    const next = new URLSearchParams(location.search).get("next");
+    if (next && /^[\w.-]+\.html([?#].*)?$/.test(next)) {
+      const back = () => location.replace(next);
+      if (window.refFavorites.synced) back();
+      else {
+        window.addEventListener("ref-favorites-synced", back, { once: true });
+        setTimeout(back, 4000); // don't strand them if saving is slow
+      }
+      $("acctLoading").hidden = false;
+      $("acctSignedOut").hidden = true;
       return;
     }
     $("acctName").textContent = (user.displayName || acct.firstName() || "").toUpperCase();
     $("acctEmail").textContent = user.email || "";
     showPanel("acctSignedIn");
+    renderFavorites(window.refFavorites.list());
     loadOrders();
   });
 }

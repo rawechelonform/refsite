@@ -14,6 +14,8 @@
   --muted: #aaa;
   --label: 'FS TI-92 ENO C', monospace;
   --body: "ocr-a-std", "OCR A Std", "OCR A", monospace;
+  /* notes / email: SF Mono (Apple's monospaced system font), clean fallbacks elsewhere */
+  --plain: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
 html, body { height: 100%; }
@@ -78,13 +80,16 @@ body {
 .account-note,
 .account-hint {
   margin: 4px 0 0;
-  color: #bbb;
-  font-size: 12px;
+  color: #ddd;
+  font: 12px/1.5 var(--plain);
+  letter-spacing: 0;
 }
-.account-hint { color: #888; font-size: 11px; margin-top: -6px; }
+.account-hint { color: #999; font-size: 11px; margin-top: -6px; }
 
 .account-error { margin: 0; min-height: 16px; color: #ffb0b0; font-size: 11px; }
 .account-msg   { margin: 0; color: #b8f0c0; font-size: 11px; }
+
+.account-why { margin: 0 0 16px; color: #ddd; }
 
 /* tabs */
 .account-tabs {
@@ -122,6 +127,24 @@ body {
   font-size: 10px;
   color: var(--muted);
 }
+/* "keep me signed in" checkbox — a row, not a stacked field label */
+.account-form label.account-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font: 11px var(--body);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #ccc;
+  cursor: pointer;
+}
+.account-form .account-check input {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  accent-color: #fff;
+}
+
 /* first + last name side by side (stacked on narrow phones) */
 .account-row {
   display: grid;
@@ -212,6 +235,114 @@ body {
   .account-shell { margin-top: 2vh; padding: 0 14px; }
   .account-panel { padding: 18px 16px 20px; }
 }
+
+/* favorites grid */
+.account-favs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 14px;
+}
+@media (max-width: 480px) {
+  .account-favs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.account-favs .account-note { grid-column: 1 / -1; }
+
+.account-fav {
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+}
+
+/* photo, flips to the back photo on hover */
+.account-fav-media {
+  position: relative;
+  display: block;
+}
+.account-fav-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.account-fav-media .account-fav-back {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .12s ease;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .account-fav-media:hover .account-fav-back { opacity: 1; }
+}
+
+/* name + bookmark on one row */
+.account-fav-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+}
+.account-fav-name {
+  color: #fff;
+  text-decoration: none;
+}
+.account-fav-name:hover { text-decoration: underline; }
+.account-fav-price { color: var(--muted); margin-top: 2px; }
+.account-fav-price .price-was { margin-left: 0.4em; color: #666; }
+
+/* bookmark: grey outline, white when saved (dark background) */
+.fav-heart {
+  flex: none;
+  margin-top: 1px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--heart-grey, #aaa);
+  line-height: 0;
+  cursor: pointer;
+}
+.fav-heart.is-fav { color: #fff; }
+.fav-heart svg { display: block; }
+
+/* ADD button (Zara-style, full width) and the size picker it opens */
+.account-fav-add {
+  margin-top: 10px;
+  width: 100%;
+  padding: 8px 0;
+  border: 1px solid rgba(255,255,255,0.8);
+  background: transparent;
+  color: #fff;
+  font: 11px var(--label);
+  letter-spacing: 0.14em;
+  cursor: pointer;
+}
+.account-fav-add:hover { background: rgba(255,255,255,0.2); }
+.account-fav-add:disabled { border-color: #555; color: #777; cursor: default; background: transparent; }
+.account-fav-add[hidden] { display: none; }
+
+.account-fav-sizes {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.account-fav-sizes[hidden] { display: none; }
+.account-fav-sizes button {
+  flex: 1 0 auto;
+  min-width: 30px;
+  padding: 7px 4px;
+  border: 1px solid rgba(255,255,255,0.5);
+  background: transparent;
+  color: #fff;
+  font: 10px var(--label);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.account-fav-sizes button:hover { background: #fff; color: #000; }
+.account-fav-msg { margin: 6px 0 0; min-height: 0; color: #bbb; font: 11px var(--plain); }
+.account-fav-msg:empty { display: none; }
 
 /* =========================
    MENUBAR: see-through, same as the common hall (shop) page

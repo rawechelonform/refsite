@@ -233,7 +233,16 @@
     return row;
   }
 
+  // BAG [n] in the menubar — works on every page, even ones without the drawer
+  function updateBadge(items) {
+    const badge = getMenuBadgeEl();
+    if (!badge) return;
+    const totalQty = (items || readCart()).reduce((sum, it) => sum + (Number(it.quantity) || 0), 0);
+    badge.textContent = totalQty ? ` [${totalQty}]` : "";
+  }
+
   function render() {
+    updateBadge();
     if (!listEl || !countEl) return;
 
     const items = readCart();
@@ -361,8 +370,43 @@
     history.replaceState(null, "", window.location.pathname + (q ? "?" + q : "") + window.location.hash);
   }
 
+  // Checkout bounced back with ?checkout_error=1 → short friendly note
+  function handleCheckoutErrorReturn() {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has("checkout_error")) return;
+    alert("sorry — checkout didn't go through. please try again in a moment.");
+    params.delete("checkout_error");
+    const q = params.toString();
+    history.replaceState(null, "", window.location.pathname + (q ? "?" + q : "") + window.location.hash);
+  }
+
+  // Keep bag prices current: if an item's price changed since it was added
+  // (e.g. a discount), update it from the shop's product list.
+  function refreshFromCatalog() {
+    if (!window.REFProducts || !readCart().length) return;
+    window.REFProducts.loadProducts().then((rows) => {
+      const byId = Object.fromEntries(rows.map((r) => [String(r["UniqueID"]), r]));
+      const items = readCart();
+      let changed = false;
+      items.forEach((it) => {
+        const row = byId[String(it.id)];
+        if (!row) return;
+        const priceId = row["StripePriceId"] || it.priceId;
+        const price = row["Price"] || it.displayPrice;
+        if (priceId !== it.priceId || price !== it.displayPrice) {
+          it.priceId = priceId;
+          it.displayPrice = price;
+          changed = true;
+        }
+      });
+      if (changed) { saveCart(items); render(); }
+    }).catch(() => {});
+  }
+
   function init() {
     handleSoldOutReturn();
+    handleCheckoutErrorReturn();
+    refreshFromCatalog();
     // BAG button in menubar — event delegation
     document.addEventListener("click", (e) => {
       const target = e.target;
@@ -397,6 +441,11 @@
     }
 
     window.addEventListener("ref-menubar-ready", () => render());
+
+    // Bag changed in another tab (e.g. cleared after paying) → refresh this one
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY || e.key === null) render();
+    });
 
     render();
 
