@@ -1,11 +1,14 @@
-Site Page,UniqueID,StyleCode,Title,ColorDescription,ColorCode,Price,StripePriceId,S,M,L,XL,XXL,Image1,Image2,Image3,Image4,Image5,Image6,Image7,Details
-products,101,SHIRT1,Shirt 1,Acid Washed Black,2D2E33,$60,price_1Sd02LRUeLzZqzRzrtd672uT,x,x,x,,x,shirt1.png,shirt1.png,shirt1.png,shirt1.png,shirt1.png,shirt1.png,shirt1.png,100% Cotton
-products,102,SHIRT1,Shirt 1,White,FFFFFF,$60,price_1Sd05dRUeLzZqzRzas1R4Ayb,x,x,,x,x,shirt1.png,,,,,,,100% Cotton
-products,103,SHIRT2,Shirt 2,Acid Washed Black,2D2E33,$60,price_1Sd04BRUeLzZqzRz4msx3FYP,x,x,x,x,x,shirt2.png,,,,,,,100% Cotton
-products,104,SHIRT3,Shirt 3,Acid Washed Black,2D2E33,$60,price_1Sd04ORUeLzZqzRz9e5f1YTO,x,,x,x,x,shirt3.png,,,,,,,100% Cotton
-products,105,SHIRT4,Shirt 4,Acid Washed Black,2D2E33,$60,price_1Sd04YRUeLzZqzRz7rNi0rMY,x,x,x,x,x,shirt4.png,,,,,,,100% Cotton
-products,106,SHIRT5,Shirt 5,Acid Washed Black,2D2E33,$60,price_1Sd04hRUeLzZqzRzXax0pRwt,x,x,x,x,x,shirt5.png,,,,,,,100% Cotton
-products,107,SHIRT6,Shirt 6,Acid Washed Black,2D2E33,$60,price_1Sd04uRUeLzZqzRzfoloiIsn,x,x,x,x,x,shirt6.png,,,,,,,100% Cotton
-products,108,SHIRT7,Shirt 7,Acid Washed Black,2D2E33,$60,price_1Sd053RUeLzZqzRzE3lljTHO,x,x,x,x,x,shirt7.png,,,,,,,100% Cotton
-products,109,SHIRT8,Shirt 8,Acid Washed Black,2D2E33,$60,price_1Sd05CRUeLzZqzRzWuMPukOX,x,x,x,x,x,shirt8.png,,,,,,,100% Cotton
-products,110,SHIRT9,Shirt 9,Acid Washed Black,2D2E33,$60,price_1Sd05ORUeLzZqzRzkGW3hBJc,x,x,x,x,x,shirt9.png,,,,,,,100% Cotton
+,,,,,Original,Discounted,Discounted,Max,Override,,,,,,,Displayed on Site,,,,,,,,,,
+Site Page,UniqueID,StyleCode,Title,ColorDescription,Price,Price,StripePriceId,Items,XS,S,M,L,XL,2XL,3XL,XS,S,M,L,XL,2XL,3XL,Details,Source,SourceItemNo,Source Link
+products,101,Long_Sleeve,Girl Monday,White,$65,$45,price_1Ui4UERUeLzZqzRzMeherjt4,10,,,,,,,,x,x,x,x,x,,,100% Cotton,Tapstitch,R00281,https://www.tapstitch.com/account/products-pool/product/1574746783588990976
+products,102,Long_Sleeve,Vortex Ring State,Black,$65,,price_1Ui4UFRUeLzZqzRza3Apj4xh,10,,,,,,,,x,x,x,x,x,,,100% Cotton,Tapstitch,R00281,https://www.tapstitch.com/account/products-pool/product/1574720078249897984
+products,103,Long_Sleeve,Commuteira,Dune,$65,,price_1Ui4UGRUeLzZqzRz0bHQSpAt,10,,,,0,,,,x,x,x,,x,,,100% Cotton,Tapstitch,R00281,https://www.tapstitch.com/account/products-pool/product/1574749434422669312
+products,104,Long_Sleeve,Last Call,Stone Grey,$65,,price_1Ui4UHRUeLzZqzRz6yZt9ZcZ,10,,,,,,,,,x,x,x,x,x,,100% Cotton,Tapstitch,UT0344,https://www.tapstitch.com/account/products-pool/product/1573684304612102144
+products,105,Long_Sleeve,Insomniac,Oat,$65,,price_1Ui4UIRUeLzZqzRzozzUUHNt,10,,,,,,,0,x,x,x,x,x,,,100% Cotton,Tapstitch,R00281,https://www.tapstitch.com/account/products-pool/product/1574419173839409152
+products,106,Long_Sleeve,Insomniac,Black,$65,,price_1Ui4UJRUeLzZqzRz3cGq2yVe,10,,,,,,,,,x,x,x,x,x,,100% Cotton,Tapstitch,UT0326,https://www.tapstitch.com/account/products-pool/product/1574426908983234560
+products,201,Tee,Fatal Exception,Acid Washed Black,$45,,price_1Ui4UKRUeLzZqzRzhactrQuE,10,,,,,,,,,x,x,x,x,x,x,100% Cotton,Tapstitch,R00037,https://www.tapstitch.com/account/products-pool/product/1573662580944330752
+products,202,Tee,Star Crossed,Acid Washed Black,$45,,price_1Ui4ULRUeLzZqzRz1ZkuSOVM,10,,,,,,,,,x,x,x,x,x,x,100% Cotton,Tapstitch,R00037,https://www.tapstitch.com/account/products-pool/product/1577298555075489792
+products,203,Tee,Everything's Embarrasing,Acid Washed Black,$45,,price_1Ui4UMRUeLzZqzRz7nYyw7p7,10,,,,,,,,,x,x,x,x,x,x,100% Cotton,Tapstitch,R00037,https://www.tapstitch.com/account/products-pool/product/1570024874548789248
+products,301,Boxer_Shorts,Parasympathetic Overdrive,Black,$45,,price_1Ui4UORUeLzZqzRzPHaHOa9M,10,,,,,,,,,x,x,x,x,x,,100% Cotton,Tapstitch,WB0148,https://www.tapstitch.com/account/products-pool/product/1574747983310925824
+products,302,Boxer_Shorts,Parasympathetic Overdrive,Oat,$45,,price_1Ui4bTRUeLzZqzRzTzKE3IZV,10,,,,,,,,,x,x,x,x,x,,100% Cotton,Tapstitch,WB0148,https://www.tapstitch.com/account/products-pool/product/1574782173775572992
+products,304,Hoodie,Parasympathetic Rotts,Black,$65,,price_1Ui4UQRUeLzZqzRzVGkGPowR,10,,,,,,,,x,x,x,x,x,x,x,,Tapstitch,UT0330,https://www.tapstitch.com/account/products-pool/product/1574779774688215040

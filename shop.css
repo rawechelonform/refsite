@@ -119,9 +119,26 @@ body {
   height: auto;
   display: block;
   opacity: 1;
+}
 
-  background: rgba(0,0,0,0.55);
-  border: 1px solid rgba(255,255,255,0.12);
+/* Hover swap: 2nd photo sits on top of the 1st, hidden until hover */
+.item-media {
+  position: relative;
+}
+.item .item-hover {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .12s ease; /* lower = snappier flash */
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .item:hover .item-hover,
+  .item:focus-visible .item-hover {
+    opacity: 1;
+  }
 }
 
 /* labels float on the page bg */
@@ -138,11 +155,23 @@ body {
 
 .meta-name {
   margin-bottom: 2px;
+  color: #fff;
 }
 
 .meta-price {
   font-weight: 600;
-  color: #fff;
+  color: var(--muted);
+}
+
+.meta-price.is-sold-out {
+  font-weight: normal;
+  color: #777;
+}
+
+/* the [ ] around the colour — plainer font than OCR-A */
+.shop-font .item .meta-bracket {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+  font-weight: 300;
 }
 
 /* ===== Responsive ===== */
@@ -295,4 +324,11 @@ body.menu-transparent .brand-link:hover {
   font-size: 11px !important;
   line-height: 1.5 !important;
   text-transform: none !important;
+}
+
+/* discount: "$45 $65" — original crossed out, to the right */
+.price-was {
+  margin-left: 0.4em;
+  color: #666;
+  font-weight: normal;
 }

@@ -120,6 +120,25 @@
   border: none;
 }
 
+/* Hover swap: 2nd photo sits on top of the 1st, hidden until hover */
+.cart-drawer-thumb-wrap {
+  position: relative;
+}
+.cart-drawer-thumb-hover {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity .12s ease;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .cart-drawer-item:hover .cart-drawer-thumb-hover {
+    opacity: 1;
+  }
+}
+
 .cart-drawer-item-main {
   flex: 0 1 auto;
   max-width: 60%;

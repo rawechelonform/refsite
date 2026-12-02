@@ -1,54 +1,77 @@
 // shop.js — Cafeteria grid
 
 (() => {
-  // Each item maps to a row in the CSV via UniqueID
-  // id = UniqueID from your Google Sheet
-  const ITEMS = [
-    { id: "101", image: "shirt1.png", title: "Shirt 1", price: "$60" }, // Shirt 1 black
-    { id: "102", image: "shirt1_white.png", title: "Shirt 1", price: "$60" }, // Shirt 1 white (if you want it visible separately)
-    { id: "103", image: "shirt2.png", title: "Shirt 2", price: "$60" },
-    { id: "104", image: "shirt3.png", title: "Shirt 3", price: "$60" },
-    { id: "105", image: "shirt4.png", title: "Shirt 4", price: "$60" },
-    { id: "106", image: "shirt5.png", title: "Shirt 5", price: "$60" },
-    { id: "107", image: "shirt6.png", title: "Shirt 6", price: "$60" },
-    { id: "108", image: "shirt7.png", title: "Shirt 7", price: "$60" },
-    { id: "109", image: "shirt8.png", title: "Shirt 8", price: "$60" },
-    { id: "110", image: "shirt9.png", title: "Shirt 9", price: "$60" }
-  ];
+  // Items come from the Google Sheet CSV (see products-data.js).
+  // Grid photo = assets/shop/products/<UniqueID>/<UniqueID>_1.png
+  // Items with no _1 photo yet are hidden automatically.
 
   const grid = document.getElementById("shopGrid");
 
-  function makeItem(it) {
+  function makeItem(row) {
+    const id = row["UniqueID"];
+    // Display name: Title + StyleCode + [Color] → "Girl Monday Long Sleeve [White]"
+    const color = (row["ColorDescription"] || "").trim();
+    const title = [row["Title"], (row["StyleCode"] || "").replace(/_/g, " "), color ? `[${color}]` : ""]
+      .map((part) => (part || "").trim())
+      .filter(Boolean)
+      .join(" ");
     const card = document.createElement("article");
     card.className = "item";
+    card.dataset.id = id;
 
     const img = document.createElement("img");
-    img.src = "assets/shop/" + it.image;   // thumbnail image
-    img.alt = it.title || it.image;
+    img.src = window.REFProducts.imagePath(id, 1);
+    img.alt = title || id;
     img.loading = "lazy";
     img.decoding = "async";
 
     // Remove the card if the image fails to load
     img.addEventListener("error", () => card.remove(), { once: true });
 
+    // Hover: swap to the 2nd photo (the back, where the art usually is)
+    const media = document.createElement("div");
+    media.className = "item-media";
+    media.appendChild(img);
+
+    const back = document.createElement("img");
+    back.className = "item-hover";
+    back.src = window.REFProducts.imagePath(id, 2);
+    back.alt = "";
+    back.setAttribute("aria-hidden", "true");
+    back.loading = "lazy";
+    back.decoding = "async";
+    back.addEventListener("error", () => back.remove(), { once: true }); // no _2 → no swap
+    media.appendChild(back);
+
     const meta = document.createElement("div");
     meta.className = "meta";
 
     const name = document.createElement("div");
     name.className = "meta-name";
-    name.textContent = it.title || "";
+    // Brackets get their own span so they can use a plainer font (see shop.css)
+    const bracket = (ch) => {
+      const b = document.createElement("span");
+      b.className = "meta-bracket";
+      b.textContent = ch;
+      return b;
+    };
+    const base = title.replace(/\s*\[[^\]]*\]$/, "");
+    name.append(base);
+    if (color) {
+      name.append(" ", bracket("["), color, bracket("]"));
+    }
 
     const price = document.createElement("div");
     price.className = "meta-price";
-    price.textContent = it.price || "";
+    window.REFProducts.renderPrice(price, row);
 
     meta.appendChild(name);
     meta.appendChild(price);
-    card.appendChild(img);
+    card.appendChild(media);
     card.appendChild(meta);
 
     // Make the whole card clickable → product.html?id=101
-    const targetUrl = "product.html?id=" + encodeURIComponent(it.id);
+    const targetUrl = "product.html?id=" + encodeURIComponent(id);
     card.style.cursor = "pointer";
 
     card.addEventListener("click", () => {
@@ -67,12 +90,27 @@
     return card;
   }
 
-  function render() {
+  function render(rows) {
     if (!grid) return;
-    ITEMS.forEach(it => grid.appendChild(makeItem(it)));
+    rows.forEach((row) => grid.appendChild(makeItem(row)));
+
+    // Sales cap: swap the price for "sold out" once an item hits Max Items
+    window.REFProducts.loadStock().then((stock) => {
+      rows.forEach((row, i) => {
+        if (window.REFProducts.remainingFor(stock, row) > 0) return;
+        const card = grid.querySelector(`[data-id="${CSS.escape(row["UniqueID"])}"] .meta-price`);
+        if (card) {
+          card.textContent = "sold out";
+          card.classList.add("is-sold-out");
+        }
+      });
+    });
   }
 
-  render();
+  if (!grid || !window.REFProducts) return;
+  window.REFProducts.loadProducts()
+    .then(render)
+    .catch((err) => console.error("Error loading products:", err));
 })();
 
 // Phone layout: equal gaps around "COMMON HALL" + pin the background to it

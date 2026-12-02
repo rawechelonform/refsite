@@ -172,6 +172,19 @@
       img.decoding = "async";
       img.addEventListener("error", () => img.remove(), { once: true });
       thumbWrap.appendChild(img);
+
+      // Hover: swap to the 2nd photo (products/<id>/<id>_1.png → <id>_2.png)
+      const m = item.file.match(/^(.*_)1(\.[a-z]+)$/i);
+      if (m) {
+        const back = document.createElement("img");
+        back.className = "cart-drawer-thumb cart-drawer-thumb-hover";
+        back.src = IMAGE_BASE + m[1] + "2" + m[2];
+        back.alt = "";
+        back.setAttribute("aria-hidden", "true");
+        back.decoding = "async";
+        back.addEventListener("error", () => back.remove(), { once: true }); // no _2 → no swap
+        thumbWrap.appendChild(back);
+      }
     }
 
     const main = document.createElement("div");
@@ -321,7 +334,26 @@
 
   /* ---------- init ---------- */
 
+  // Checkout sends people back with ?soldout=<priceIds> when an item in the
+  // bag has fewer left than they asked for (sales cap). Tell them which.
+  function handleSoldOutReturn() {
+    const params = new URLSearchParams(window.location.search);
+    const ids = (params.get("soldout") || "").split(",").filter(Boolean);
+    if (!ids.length) return;
+
+    const names = readCart()
+      .filter((it) => ids.includes(it.priceId))
+      .map((it) => it.title || "an item");
+    const list = [...new Set(names)].join(", ") || "an item in your bag";
+    alert(`sorry — ${list} is sold out or doesn't have enough left. please update your bag.`);
+
+    params.delete("soldout");
+    const q = params.toString();
+    history.replaceState(null, "", window.location.pathname + (q ? "?" + q : "") + window.location.hash);
+  }
+
   function init() {
+    handleSoldOutReturn();
     // BAG button in menubar — event delegation
     document.addEventListener("click", (e) => {
       const target = e.target;
