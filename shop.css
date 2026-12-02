@@ -178,7 +178,7 @@ body {
        position below pins the image's "between ceiling and counter" band
        (49.5% down the image) to the title's center.
        Image height = 195vw * 2245/1250 = 350.2vw → 49.5% of it = 173.4vw. */
-    background: var(--bg) url('assets/shop/refcafeteria_vertical3.png')
+    background: var(--bg) url('assets/shop/refcafeteria_vertical.png')
       center calc(var(--hall-title-y, 330px) - 173.4vw) / 195vw auto no-repeat;
     pointer-events: none;
   }
