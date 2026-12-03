@@ -72,11 +72,12 @@
 
     // Make the whole card clickable → product.html?id=101
     const targetUrl = "product.html?id=" + encodeURIComponent(id);
-    card.style.cursor = "pointer";
-
-    card.addEventListener("click", () => {
-      window.location.href = targetUrl;
-    });
+    // Product pages are closed outside the allocation window (shop-settings.js)
+    if (window.REFProducts.orderingOpen()) {
+      card.addEventListener("click", () => {
+        window.location.href = targetUrl;
+      });
+    }
 
     // Keyboard accessibility (Enter / Space)
     card.tabIndex = 0;
@@ -121,11 +122,26 @@
   const grid = document.getElementById("shopGrid");
   if (!title || !text || !grid) return;
 
+  // Desktop: keep the title where it is, and move the shirts so the space
+  // below "COMMON HALL" matches the space above it (menubar → title).
+  function layoutDesktop() {
+    title.style.marginTop = "";
+    document.body.style.removeProperty("--hall-title-y");
+    // Measure from the menubar's reserved slot: it's there before the menubar
+    // loads and doesn't move when you scroll, so this works right away and
+    // at any scroll position (e.g. a reload that lands mid-page).
+    const slot = document.querySelector("[data-menubar]");
+    if (!slot) return;
+    const t = text.getBoundingClientRect();
+    const above = t.top - slot.getBoundingClientRect().bottom;
+    const mb = parseFloat(getComputedStyle(title).marginBottom) || 0;
+    title.style.marginBottom = Math.max(0, mb + above - (grid.getBoundingClientRect().top - t.bottom)) + "px";
+  }
+
   function layout() {
     if (!mq.matches) {
-      title.style.marginTop = "";
-      title.style.marginBottom = "";
-      document.body.style.removeProperty("--hall-title-y");
+      layoutDesktop();
+      window.dispatchEvent(new Event("hall-layout"));
       return;
     }
     const menu = document.querySelector(".site-header");
@@ -151,6 +167,7 @@
     const t3 = text.getBoundingClientRect();
     const centerY = t3.top + t3.height / 2 + scrollY;
     document.body.style.setProperty("--hall-title-y", centerY + "px");
+    window.dispatchEvent(new Event("hall-layout"));
   }
 
   // Menubar is injected async; fonts change the title size — re-run on all of it
@@ -161,4 +178,10 @@
   window.addEventListener("resize", layout);
   mq.addEventListener ? mq.addEventListener("change", layout) : mq.addListener(layout);
   layout();
+
+  // Shirts stay hidden for the first moment (shop.css) until the title's font
+  // has loaded and the spacing above is set — so they never jump into place.
+  const reveal = () => { layout(); document.documentElement.classList.add("hall-ready"); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(reveal);
+  setTimeout(reveal, 1500); // never stay hidden
 })();

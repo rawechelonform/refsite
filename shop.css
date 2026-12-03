@@ -39,7 +39,11 @@ html, body { height: 100%; }
 body {
   margin: 0;
   color: var(--fg);
-  background: var(--bg) url('assets/shop/refcafeteria.png') center / cover no-repeat fixed;
+  /* Desktop: image bottom pinned to the screen bottom and made ~60px taller
+     than the screen, so the room sits higher. Raise/lower with the 60px. */
+  background: var(--bg) url('assets/shop/refcafeteria.png') no-repeat fixed;
+  background-position: center bottom;
+  background-size: auto max(calc(100vh + 60px), calc(100vw * 701 / 1250));
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial;
 }
 
@@ -66,8 +70,8 @@ body {
   pointer-events: none;
   z-index: 1;
 
-  /* spacing from menubar and before the shirts */
-  margin-top: 272px;
+  /* spacing from menubar and before the shirts (lifted with the background) */
+  margin-top: 232px;
   margin-bottom: 100px;
 }
 
@@ -93,6 +97,9 @@ body {
   max-width: var(--maxw);
   padding: 0 var(--grid-pad);
 }
+
+/* hidden until shop.js has set the spacing (no jump on load) */
+html:not(.hall-ready) .shop { visibility: hidden; }
 
 .shop-grid {
   display: grid;

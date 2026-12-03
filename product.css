@@ -470,6 +470,11 @@ body {
 
 /* Responsive */
 
+/* Desktop: the page stays still; the photos scroll (product-scroll.js) */
+html.product-fit,
+html.product-fit body { overflow: hidden; }
+html.product-fit .page { padding-bottom: 0; min-height: 0; }
+
 @media (max-width: 800px) {
   .product-shell {
     grid-template-columns: 1fr;
@@ -574,3 +579,108 @@ body.menu-transparent .brand-link:hover {
   white-space: nowrap;
 }
 .product-title-row .fav-heart.is-fav { color: #fff; }  /* saved: white on the dark panel */
+
+
+/* =========================
+   FULL-SIZE PHOTOS (product-zoom.js)
+   ========================= */
+#imageStack img { cursor: default; } /* clickable, but keeps the normal arrow */
+
+html.zoom-open,
+html.zoom-open body { overflow: hidden; }
+
+.zoom-view {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;          /* above the menubar (9999); the bag (99998) still opens above */
+  overflow-y: auto;
+  overflow-x: hidden;        /* photos can't be pushed left/right */
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  background: #fff;          /* white everywhere, also between/after photos */
+  --zoom-rail: 110px;      /* width of the preview column on the left */
+}
+
+/* previews down the left side — click to jump */
+.zoom-rail {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--zoom-rail);
+  z-index: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  /* half a screen of space above + below, so the current preview can sit in
+     the middle (first photo starts mid-screen, then the column slides up) */
+  padding: 50vh 0;
+  box-sizing: border-box;
+  background: #fff;
+}
+.zoom-rail::-webkit-scrollbar { display: none; }
+.zoom-thumb {
+  flex: none;
+  width: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: .55;
+  transition: width .2s ease, opacity .2s ease;
+}
+.zoom-thumb img { display: block; width: 100%; height: auto; }
+.zoom-thumb:hover { opacity: .8; }
+.zoom-thumb.is-current { width: 80px; opacity: 1; } /* current photo: bigger, no border */
+
+.zoom-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  /* same space on the right as the preview column on the left → photos centered */
+  padding: 0 var(--zoom-rail) 12px var(--zoom-rail);
+}
+.zoom-list img {
+  display: block;
+  width: min(100%, 1600px);
+  height: auto;
+}
+
+/* X — grey box, white X, in the menubar's font. Same look before and after
+   clicking (no white "focused" box). */
+.zoom-close {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .7);
+  background: rgba(110, 110, 110, .85);
+  color: #fff;
+  /* pixel X drawn in product-zoom.js (same blocky style as the menubar font,
+     but exactly centered) */
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.zoom-close svg {
+  display: block;
+  width: 10px;
+  height: 10px;
+  shape-rendering: crispEdges; /* sharp pixels, like the menubar font */
+}
+.zoom-close:hover { background: rgba(140, 140, 140, .95); }
+.zoom-close:focus { outline: none; }
+.zoom-close:focus-visible { outline: 1px solid #fff; outline-offset: 2px; } /* keyboard users only */
+
+@media (max-width: 600px) {
+  .zoom-view { --zoom-rail: 64px; }
+  .zoom-thumb { width: 40px; }
+  .zoom-thumb.is-current { width: 56px; }
+}

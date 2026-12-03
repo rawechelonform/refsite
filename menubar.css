@@ -141,13 +141,17 @@ button.menu-link {
 
 /* REF logo: PNG used as a mask, so it is painted with the link's text color
    (chrome normally, black on hover, white on menu-transparent pages) */
+/* ref-logo-trim.png = ref-logo.png with the empty space around it cut off,
+   so the letters fill the box (bigger, and truly centered in the bar).
+   Change 0.54 to make the logo bigger/smaller (0.49 = the old size). */
 .brand-logo {
   display: block;
-  height: calc(var(--barh) * 0.62);
-  aspect-ratio: 1001 / 671;
+  height: calc(var(--barh) * 0.54);
+  aspect-ratio: 987 / 531;
+  transform: translateY(1px); /* sit a touch lower in the bar — raise/lower here */
   background-color: currentColor;
-  -webkit-mask: url("assets/Logo/ref-logo.png") center / contain no-repeat;
-          mask: url("assets/Logo/ref-logo.png") center / contain no-repeat;
+  -webkit-mask: url("assets/Logo/ref-logo-trim.png") center / contain no-repeat;
+          mask: url("assets/Logo/ref-logo-trim.png") center / contain no-repeat;
 }
 
 /* Make ESC label a bit less loud */

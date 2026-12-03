@@ -286,7 +286,7 @@
       b.classList.add("is-disabled");
     });
     const btn = document.querySelector(".buy-button");
-    if (btn) {
+    if (btn && !btn.classList.contains("is-coming-soon")) {
       btn.disabled = true;
       btn.textContent = "SOLD OUT";
       btn.classList.add("is-sold-out");
@@ -296,6 +296,14 @@
   function setupAddToCart(product) {
     const btn = document.querySelector(".buy-button");
     if (!btn || !product) return;
+
+    // Outside the allocation window (shop-settings.js) → COMING SOON, can't add
+    if (!window.REFProducts.orderingOpen()) {
+      btn.disabled = true;
+      btn.textContent = "COMING SOON";
+      btn.classList.add("is-sold-out", "is-coming-soon");
+      return;
+    }
 
     const errorEl = document.getElementById("productError");
 
@@ -504,6 +512,11 @@
   // ----- Init -----
 
   function init() {
+    // Product pages are closed outside the allocation window → back to the hall
+    if (!window.REFProducts.orderingOpen()) {
+      location.replace("shop.html");
+      return;
+    }
     const id = getIdParam();
     if (!id) {
       renderProduct(null, "", []);

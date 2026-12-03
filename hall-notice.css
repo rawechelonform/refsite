@@ -1,0 +1,145 @@
+/* hall-notice.css — DISTRIBUTION NOTICE pop-up (hall-notice.js).
+   Sits on top of the Common Hall page; nothing underneath moves. */
+
+@font-face {
+  font-family: 'RetroByte';
+  src: url('fonts/retrobyte/RetroByte.ttf') format('truetype');
+  font-display: block;
+}
+
+.hall-notice[hidden] { display: none; }
+
+.hall-notice {
+  position: fixed;
+  /* covers the whole screen, including behind the menubar — the menubar
+     sits on top (9999 > 9000), so its lines + text stay sharp while the
+     shirts/background behind it are dimmed and blurred */
+  inset: 0;
+  z-index: 9000; /* below the menubar (9999) and the bag drawer (99998) */
+  display: grid;
+  place-items: center;
+  padding: calc(var(--barh, 24px) + env(safe-area-inset-top, 0px) + 24px) 24px 24px;
+  background: rgba(0, 0, 0, .62);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  color: #fff;
+  font-family: "ocr-a-std", "OCR A Std", "OCR A", monospace;
+  animation: hall-notice-in .25s ease-out;
+  pointer-events: none; /* page scrolls + shirts stay clickable behind it */
+}
+
+.hall-notice-panel {
+  width: min(560px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 28px 32px 30px;
+  border: 1px solid rgba(255, 255, 255, .55);
+  background: rgba(8, 10, 10, .82);
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, .35), 0 20px 60px rgba(0, 0, 0, .6);
+  text-align: center;
+  pointer-events: auto;
+}
+
+.hall-notice-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(255, 255, 255, .45);
+  font-size: 11px;
+  letter-spacing: .18em;
+  text-align: left;
+}
+
+.hall-notice-batch {
+  margin: 22px 0 6px;
+  font-family: 'RetroByte', monospace;
+  font-size: 30px;
+  letter-spacing: .3em;
+  text-indent: .3em; /* keeps spaced letters centered */
+}
+
+.hall-notice-window {
+  margin: 0 0 18px;
+  font-size: 12px;
+  line-height: 1.7;
+  letter-spacing: .12em;
+}
+.hall-notice-window b { font-weight: normal; white-space: nowrap; }
+
+.hall-notice-body {
+  margin: 0 auto 26px;
+  max-width: 40ch;
+  font-size: 11px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, .72);
+}
+
+/* [ 000 : 00 : 00 ] with labels under each number */
+.hall-notice-clock {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  align-items: baseline;
+  /* Menlo (Mac/iPhone); other devices get a similar monospace font */
+  font-family: Menlo, ui-monospace, "SF Mono", Consolas, "DejaVu Sans Mono", monospace;
+  font-weight: 400;
+  font-size: 36px;
+  line-height: 1;
+}
+.hall-notice-clock .cell { display: flex; flex-direction: column; align-items: center; }
+.hall-notice-clock .cell b { font-weight: inherit; font-variant-numeric: tabular-nums; }
+.hall-notice-clock .sep { opacity: .7; }
+/* tiny DAYS / HOURS / MIN / SEC under each number */
+.hall-notice-clock .cell small {
+  margin-top: 6px;
+  font-family: "ocr-a-std", "OCR A Std", "OCR A", monospace;
+  font-size: 7px;
+  line-height: 1;
+  letter-spacing: .2em;
+  color: rgba(255, 255, 255, .55);
+}
+
+.hall-notice-until {
+  margin-bottom: 14px;
+  font-size: 12px;
+  letter-spacing: .2em;
+}
+.hall-notice-status {
+  margin-top: 36px; /* extra row of space under the clock */
+  font-size: 12px;
+  letter-spacing: .2em;
+  color: #ff5a4a; /* like the red sign in the hall */
+  animation: hall-notice-blink 1.4s steps(1) infinite;
+}
+
+
+/* "Notify me of pre-order opening" → Glitch Report sign-up */
+.hall-notice-notify {
+  display: inline-block;
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  margin-top: 10px; /* sits close under STAND BY */
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hall-notice-notify:hover,
+.hall-notice-notify:focus-visible { color: #ff5a4a; outline: none; }
+
+@keyframes hall-notice-blink { 50% { opacity: .25; } }
+@keyframes hall-notice-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hall-notice, .hall-notice-status { animation: none; }
+}
+
+@media (max-width: 600px) {
+  .hall-notice-panel { padding: 22px 18px 24px; }
+  .hall-notice-head { font-size: 9px; letter-spacing: .12em; }
+  .hall-notice-batch { font-size: 24px; }
+  .hall-notice-clock { font-size: 24px; gap: 3px; flex-wrap: wrap; }
+  .hall-notice-window, .hall-notice-until, .hall-notice-status { font-size: 11px; }
+}

@@ -1,0 +1,61 @@
+/* preorder-bar.css — the thin countdown bar under the menubar (preorder-bar.js) */
+
+.preorder-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(var(--barh, 24px) + env(safe-area-inset-top, 0px)); /* preorder-bar.js sets the exact spot */
+  z-index: 9998; /* just under the menubar (9999); the bag drawer opens above */
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 12px;
+  padding: 6px 12px;
+  /* no shade behind it — to bring the grey strip back, use:
+     background: rgba(0, 0, 0, .55);
+     -webkit-backdrop-filter: blur(4px);
+     backdrop-filter: blur(4px); */
+  background: none;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .7); /* keeps the text readable over the image */
+  color: #fff;
+  pointer-events: none;
+  white-space: nowrap;
+  visibility: hidden; /* shown once it's placed under the menubar */
+}
+.preorder-bar.is-placed { visibility: visible; }
+.preorder-bar-label,
+.preorder-bar .pb-unit {
+  font-family: "ocr-a-std", "OCR A Std", "OCR A", monospace;
+  font-size: 12px; /* ≈ same visual size as the 13px Menlo numbers */
+  letter-spacing: .18em;
+}
+.preorder-bar-clock {
+  font-family: Menlo, ui-monospace, "SF Mono", Consolas, "DejaVu Sans Mono", monospace;
+  font-size: 13px;
+  letter-spacing: .04em;
+}
+.preorder-bar-clock b { font-weight: normal; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 600px) {
+  .preorder-bar { gap: 8px; padding: 5px 8px; }
+  .preorder-bar-label,
+  .preorder-bar .pb-unit { font-size: 10px; letter-spacing: .1em; }
+  .preorder-bar-clock { font-size: 11px; }
+}
+
+.preorder-bar-spacer { flex: none; width: 100%; }
+
+/* Common Hall: starts under the title, scrolls, then sticks under the menubar.
+   The anchor has no height, so the page layout doesn't change. */
+.preorder-bar-anchor {
+  position: sticky;
+  /* top + margins are set by preorder-bar.js */
+  z-index: 9998;
+  align-self: stretch;
+  height: 0;
+  pointer-events: none;
+}
+.preorder-bar.in-hall {
+  position: absolute;
+  top: 0 !important;
+}

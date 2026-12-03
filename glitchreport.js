@@ -1,5 +1,16 @@
 // ===== CONFIG =====
-const NEXT_URL   = "artist.html?registration=complete";
+// After signing up: back to the page you came from (e.g. the Common Hall).
+// If we can't tell (opened in a new tab, typed in directly) → the artist page.
+const FALLBACK_URL = "artist.html?registration=complete";
+const NEXT_URL = (() => {
+  try {
+    const ref = document.referrer ? new URL(document.referrer) : null;
+    if (ref && ref.origin === location.origin && !/glitchreport/i.test(ref.pathname)) {
+      return /artist/i.test(ref.pathname) ? FALLBACK_URL : ref.href;
+    }
+  } catch {}
+  return FALLBACK_URL;
+})();
 const GO_HOLD_MS = 600;
 const SPRITE_PATH = "avatar/avatar_intro.png";
 
@@ -536,7 +547,7 @@ function startTerminalSequence(){
   }
 
   setTimeout(() => {
-    typeWriter(" ENTER EMAIL FOR QUARTERLY GLITCH REPORT", typeEl, 50, () => {
+    typeWriter(" ENTER EMAIL FOR QUARTERLY GLITCH REPORT + <ENTER>", typeEl, 50, () => {
       if (promptEl && !promptEl.classList.contains("show")) promptEl.classList.add("show");
       if (!isTouch) { inputEl && inputEl.focus(); }
       if (isTouch) enableMobileIME();
