@@ -753,10 +753,12 @@ html.has-buybar .product-price { display: none; }   /* price lives in the bar */
 html.has-buybar .page { padding-bottom: 90px; }     /* room for the bar */
 html.has-buybar .product-title {                    /* title in OCR A, like "PRE-ORDER CLOSES IN" */
   font-family: "ocr-a-std", "OCR A Std", "OCR A", monospace;
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 400;
   letter-spacing: .08em;
 }
+html.has-buybar .product-error { min-height: 0; }        /* no empty line under the sizes */
+html.has-buybar .details-block { margin-top: 6px; }      /* details closer to sizes */
 /* tighter: title → colour */
 html.has-buybar .product-meta { display: none; }    /* only held the price (in the bar now) */
 html.has-buybar .product-info { gap: 4px; }

@@ -6,7 +6,9 @@ const NEXT_URL = (() => {
   try {
     const ref = document.referrer ? new URL(document.referrer) : null;
     if (ref && ref.origin === location.origin && !/glitchreport/i.test(ref.pathname)) {
-      return /artist/i.test(ref.pathname) ? FALLBACK_URL : ref.href;
+      if (/artist/i.test(ref.pathname)) return FALLBACK_URL;
+      ref.searchParams.set("registration", "complete"); // page shows "registration complete."
+      return ref.href;
     }
   } catch {}
   return FALLBACK_URL;
@@ -547,7 +549,7 @@ function startTerminalSequence(){
   }
 
   setTimeout(() => {
-    typeWriter(" ENTER EMAIL FOR QUARTERLY GLITCH REPORT + <ENTER>", typeEl, 50, () => {
+    typeWriter(" ENTER EMAIL FOR GLITCH REPORT + PRESS ENTER", typeEl, 50, () => {
       if (promptEl && !promptEl.classList.contains("show")) promptEl.classList.add("show");
       if (!isTouch) { inputEl && inputEl.focus(); }
       if (isTouch) enableMobileIME();

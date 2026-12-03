@@ -162,7 +162,8 @@
       }
       requestAnimationFrame(frame);
     }
-    pausedUntil = performance.now() + PAUSE_MS; // start after a short look
+    // desktop: start after a short look; phones: start right away
+    pausedUntil = window.matchMedia("(max-width: 800px)").matches ? 0 : performance.now() + PAUSE_MS;
     requestAnimationFrame(frame);
   }
 })();

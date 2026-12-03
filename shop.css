@@ -348,3 +348,22 @@ body.menu-transparent .brand-link:hover {
   color: #666;
   font-weight: normal;
 }
+
+/* "registration complete." after the Glitch Report sign-up (reg-banner.js) */
+.reg-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 9999;
+  padding: 8px 14px;
+  color: #fff;
+  font: italic 13px ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  letter-spacing: .02em;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .7);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.reg-banner.show { opacity: 1; }

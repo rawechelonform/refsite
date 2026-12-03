@@ -332,6 +332,8 @@ button.menu-link {
 /* ==========================
    Phones: roomier menubar
    ========================== */
+.menu-one-line { white-space: nowrap; } /* "COMMON HALL" stays on one line */
+
 /* signed-in person icon (shown instead of the name when it doesn't fit — account.js) */
 .account-link .acct-icon { display: none; }
 .account-link.name-overflows .acct-name { display: none; }
