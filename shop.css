@@ -141,6 +141,14 @@ html:not(.hall-ready) .shop { visibility: hidden; }
   transition: opacity .12s ease; /* lower = snappier flash */
   pointer-events: none;
 }
+/* phones: press and hold a shirt → back photo (shop.js) */
+.item.is-flipped .item-hover { opacity: 1; }
+.item img {
+  -webkit-touch-callout: none; /* no "save image" pop-up on long press */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 @media (hover: hover) {
   .item:hover .item-hover,
   .item:focus-visible .item-hover {
@@ -193,6 +201,7 @@ html:not(.hall-ready) .shop { visibility: hidden; }
     grid-template-columns: 1fr;
     gap: 20px;
   }
+  .shop-inner { padding: 0 8px; } /* narrow side margins on phones */
 
   /* Phones ignore `background-attachment: fixed` and stretch the image over
      the whole (very tall) scrolling page, which zooms it in massively.

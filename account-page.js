@@ -1,6 +1,6 @@
 // account-page.js — account.html: sign in / create account / forgot, and order history
-import "./account.js?v=3"; // same URL menubar.js loads → shared, not loaded twice
-import "./favorites.js?v=7";
+import "./account.js?v=5"; // same URL menubar.js loads → shared, not loaded twice
+import "./favorites.js?v=9";
 
 const ORDERS_URL = "https://ref-payments-backend.vercel.app/api/orders";
 const acct = window.refAccount;

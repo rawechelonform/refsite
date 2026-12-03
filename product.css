@@ -470,15 +470,20 @@ body {
 
 /* Responsive */
 
-/* Desktop: the page stays still; the photos scroll (product-scroll.js) */
-html.product-fit,
-html.product-fit body { overflow: hidden; }
-html.product-fit .page { padding-bottom: 0; min-height: 0; }
+/* Desktop: the photo column fills the screen; the wheel moves the photos
+   first, then the page down to "YOU MIGHT LIKE…" (product-scroll.js) */
+html.product-fit .page { min-height: 0; }
 
 @media (max-width: 800px) {
   .product-shell {
     grid-template-columns: 1fr;
+    gap: 16px;                 /* details sit close under the photos */
+    padding: 0 8px;            /* narrow margin left + right */
+    box-sizing: border-box;
   }
+  /* grid columns may shrink to the screen (photos/strips never push wider) */
+  .product-main,
+  .product-info { min-width: 0; }
 
   .product-main,
   .product-info {
@@ -486,6 +491,45 @@ html.product-fit .page { padding-bottom: 0; min-height: 0; }
     min-height: 0;
     max-height: none;
     overflow-y: visible;
+  }
+
+  /* photos swipe left/right (one at a time) instead of stacking */
+  .product-main {
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .product-main::-webkit-scrollbar { display: none; }
+  .product-main img {
+    flex: 0 0 100%;
+    width: 100%;
+    scroll-snap-align: center;
+  }
+
+  /* first photo a little higher */
+  .page { padding-top: 8px; gap: 12px; }
+}
+
+/* Phones: same room photo + zoom as the Common Hall (phones ignore
+   `background-attachment: fixed`, so pin it to a screen-sized layer) */
+@media (max-width: 600px) {
+  body { background: var(--bg); }
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    height: 100lvh;
+    z-index: -1;
+    background: var(--bg) url('assets/shop/refcafeteria_vertical.png')
+      center calc(330px - 173.4vw) / 195vw auto no-repeat;
+    pointer-events: none;
   }
 }
 
@@ -596,7 +640,7 @@ html.zoom-open body { overflow: hidden; }
   overflow-y: auto;
   overflow-x: hidden;        /* photos can't be pushed left/right */
   overscroll-behavior: contain;
-  touch-action: pan-y;
+  touch-action: pan-x pan-y pinch-zoom; /* phones: pinch to zoom in */
   background: #fff;          /* white everywhere, also between/after photos */
   --zoom-rail: 110px;      /* width of the preview column on the left */
 }
@@ -636,18 +680,17 @@ html.zoom-open body { overflow: hidden; }
 .zoom-thumb:hover { opacity: .8; }
 .zoom-thumb.is-current { width: 80px; opacity: 1; } /* current photo: bigger, no border */
 
+/* block layout (not flex): Safari stretches images inside a flex column */
 .zoom-list {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
+  display: block;
   /* same space on the right as the preview column on the left → photos centered */
   padding: 0 var(--zoom-rail) 12px var(--zoom-rail);
 }
 .zoom-list img {
   display: block;
   width: min(100%, 1600px);
-  height: auto;
+  height: auto;            /* always its true proportions */
+  margin: 0 auto 12px;
 }
 
 /* X — grey box, white X, in the menubar's font. Same look before and after
@@ -679,8 +722,151 @@ html.zoom-open body { overflow: hidden; }
 .zoom-close:focus { outline: none; }
 .zoom-close:focus-visible { outline: 1px solid #fff; outline-offset: 2px; } /* keyboard users only */
 
+/* Phones: photos edge to edge; previews float in the bottom-left corner
+   on top of the photo (no white column) */
 @media (max-width: 600px) {
-  .zoom-view { --zoom-rail: 64px; }
-  .zoom-thumb { width: 40px; }
-  .zoom-thumb.is-current { width: 56px; }
+  .zoom-list { padding: 0; }
+  .zoom-list img { width: 100%; margin: 0 0 2px; }
+  .zoom-rail {
+    top: 50%;                       /* vertically centered on the left */
+    bottom: auto;
+    transform: translateY(-50%);
+    left: 10px;
+    width: auto;
+    max-height: 70vh;
+    padding: 0;
+    gap: 6px;
+    align-items: flex-start;
+    background: transparent;
+  }
+  .zoom-thumb { width: 34px; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+  .zoom-thumb.is-current { width: 46px; }
+}
+
+/* =========================
+   PHONE PURCHASE BAR (product-buybar.js)
+   ========================= */
+.buybar { display: none; }
+
+html.has-buybar .buy-button { display: none; }      /* the bar replaces it */
+html.has-buybar .product-price { display: none; }   /* price lives in the bar */
+html.has-buybar .page { padding-bottom: 90px; }     /* room for the bar */
+html.has-buybar .product-title {                    /* title in OCR A, like "PRE-ORDER CLOSES IN" */
+  font-family: "ocr-a-std", "OCR A Std", "OCR A", monospace;
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: .08em;
+}
+/* tighter: title → colour */
+html.has-buybar .product-meta { display: none; }    /* only held the price (in the bar now) */
+html.has-buybar .product-info { gap: 4px; }
+html.has-buybar .product-meta + .product-field { margin-top: 4px; }
+
+html.has-buybar .buybar:not([hidden]) {
+  display: block;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9500;           /* under the bag drawer + zoom view */
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: rgba(0, 0, 0, .82);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border-top: 1px solid rgba(255, 255, 255, .15);
+  color: #fff;
+}
+.buybar-row { display: flex; align-items: center; gap: 16px; }
+.buybar-add {
+  flex: 1;
+  padding: 11px 0;
+  border: 1px solid #fff;
+  background: transparent;
+  color: #fff;
+  font-family: "ocr-a-std", "OCR A Std", "OCR A", monospace;
+  font-size: 13px;
+  letter-spacing: .12em;
+  cursor: pointer;
+}
+.buybar-add:active { background: rgba(255, 255, 255, .25); }
+.buybar-add.is-success { background: #fff; color: #000; }
+.buybar.is-off .buybar-add { border-color: #666; color: #888; }
+.buybar-price {
+  flex: none;
+  font-family: 'FS TI-92 ENO C', monospace;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.buybar-price .price-was { margin-left: 6px; color: #888; }
+
+/* =========================
+   YOU MIGHT LIKE… (product-similar.js) — full width under the product
+   ========================= */
+.similar {
+  width: 100%;
+  max-width: var(--maxw);
+  padding: 0 var(--grid-pad);
+  box-sizing: border-box;
+  margin-top: 24px;
+}
+.similar-head {
+  margin-bottom: 12px;
+  font-family: "ocr-a-std", "OCR A Std", "OCR A", monospace;
+  font-size: 11px;
+  letter-spacing: .15em;
+  color: #ddd;
+}
+.similar-track {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.similar-track::-webkit-scrollbar { display: none; }
+.similar-item {
+  flex: 0 0 170px;
+  color: #fff;
+  text-decoration: none;
+  text-align: center;          /* name, colours, price centered */
+  cursor: default;
+}
+.similar-media { position: relative; line-height: 0; }
+.similar-media img { display: block; width: 100%; height: auto; -webkit-user-drag: none; }
+.similar-media .similar-back {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .12s ease;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .similar-item:hover .similar-back { opacity: 1; }
+}
+.similar-name,
+.similar-price {
+  font-family: "ocr-a-std", "OCR A Std", "OCR A", monospace;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.similar-name { margin-top: 8px; }
+/* colour tiles */
+.similar-tiles {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin: 5px 0 3px;
+}
+.similar-tile {
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgba(255, 255, 255, .45);
+}
+.similar-price .price-was { margin-left: 4px; color: #888; }
+
+@media (max-width: 800px) {
+  .similar { padding: 0 8px; }
+  .similar-item { flex-basis: 130px; }
 }

@@ -1,7 +1,7 @@
 // menubar.js  
 
 (function () {
-  const VER = 'mb30';
+  const VER = 'mb32';
 
   async function injectMenu() {
     const slot = document.querySelector('[data-menubar]');
@@ -23,7 +23,7 @@
       window.dispatchEvent(new Event('ref-menubar-ready'));
 
       // Accounts: fills in SIGN IN / the user's name (loaded once per page)
-      import('./account.js?v=3').catch((e) => console.error('[menubar] account', e));
+      import('./account.js?v=5').catch((e) => console.error('[menubar] account', e));
     } catch (_) {}
   }
 

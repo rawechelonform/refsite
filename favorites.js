@@ -7,7 +7,7 @@
 //
 // window.refFavorites: has(id), toggle(id), list(), onChange(fn), heartButton(id) (a bookmark icon)
 
-import "./account.js?v=3";
+import "./account.js?v=5";
 
 const SDK = "https://www.gstatic.com/firebasejs/10.12.0/";
 const LOCAL_KEY = "ref_favorites";

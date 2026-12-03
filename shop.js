@@ -72,6 +72,22 @@
 
     // Make the whole card clickable → product.html?id=101
     const targetUrl = "product.html?id=" + encodeURIComponent(id);
+    // Phones: press and hold → flip to the back photo (like hovering);
+    // let go → front again. A quick tap still opens the product page.
+    let holdTimer = null, held = false;
+    const unflip = () => { clearTimeout(holdTimer); card.classList.remove("is-flipped"); };
+    card.addEventListener("touchstart", () => {
+      held = false;
+      holdTimer = setTimeout(() => { held = true; card.classList.add("is-flipped"); }, 250);
+    }, { passive: true });
+    card.addEventListener("touchmove", unflip, { passive: true });   // scrolling, not holding
+    card.addEventListener("touchcancel", unflip);
+    card.addEventListener("touchend", (e) => {
+      if (held) e.preventDefault(); // a hold isn't a tap → don't open the page
+      unflip();
+    });
+    card.addEventListener("contextmenu", (e) => e.preventDefault());
+
     // Product pages are closed outside the allocation window (shop-settings.js)
     if (window.REFProducts.orderingOpen()) {
       card.addEventListener("click", () => {

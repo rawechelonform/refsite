@@ -327,3 +327,26 @@ button.menu-link {
     padding: 0 4px;
   }
 }
+
+
+/* ==========================
+   Phones: roomier menubar
+   ========================== */
+/* signed-in person icon (shown instead of the name when it doesn't fit — account.js) */
+.account-link .acct-icon { display: none; }
+.account-link.name-overflows .acct-name { display: none; }
+.account-link.name-overflows .acct-icon {
+  display: block;
+  width: 9px;
+  height: 9px;
+  margin: 0 auto;
+  shape-rendering: crispEdges;
+}
+.account-link.name-overflows { display: grid !important; place-items: center; }
+
+@media (max-width: 480px) and (orientation: portrait),
+       (max-height: 420px) and (orientation: landscape) {
+  .menu-long-word { display: none; }              /* "COMMON HALL" → "COMMON" */
+  .menu > li.esc-item { flex: 0 0 22px; }         /* wider X cell */
+  .brand-logo { height: calc(var(--barh) * 0.4); } /* smaller REF logo */
+}

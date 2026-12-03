@@ -18,6 +18,7 @@
   function swatchFor(colorName) {
     return COLOR_SWATCHES[(colorName || "").trim().toLowerCase()] || "#777777";
   }
+  window.REFSwatchFor = swatchFor; // shared with product-similar.js (colour tiles)
 
   function getIdParam() {
     const params = new URLSearchParams(window.location.search);
@@ -51,7 +52,7 @@
     if (window.refFavorites) put();
     else window.addEventListener("ref-favorites-ready", put, { once: true });
   }
-  import("./favorites.js?v=7").catch((e) => console.error("[favorites]", e));
+  import("./favorites.js?v=9").catch((e) => console.error("[favorites]", e));
 
   function renderImages(files, title, id) {
     const stack = document.getElementById("imageStack");
@@ -479,18 +480,22 @@
   // ----- Limited release notice -----
   // quantity = this item's Max Items (sheet), date = shop-settings.js
   function setupPolicy(product, remaining) {
-    const release = document.getElementById("policyRelease");
-    if (!release || !product) return;
+    const shipping = document.getElementById("policyShipping");
+    if (!product) return;
 
     const max = parseInt((product["Max Items"] || "").trim(), 10);
-    const date = ((window.REFShopSettings && window.REFShopSettings.batchCloses) || "").trim();
+    const settings = window.REFShopSettings || {};
+    const date = (settings.batchCloses || "").trim();
+    const batch = ((settings.allocation && settings.allocation.batch) || "").trim();
 
-    const parts = [];
-    if (Number.isFinite(max) && max > 0) parts.push(`Only ${max} pieces will be made.`);
-    parts.push(date
-      ? `Each is made to order in this batch, which closes ${date}; orders ship once production is complete.`
-      : "Each is made to order in this batch, and orders ship once production is complete.");
-    release.textContent = parts.join(" ");
+    // SHIPPING: "Each item is made to order. Pre-order for batch 001 closes on
+    // February 15, 2027. Orders ship once the pre-order period closes."
+    if (shipping) {
+      const parts = ["Each item is made to order."];
+      if (date) parts.push(`Pre-order${batch ? " for batch " + batch : ""} closes on ${date}.`);
+      parts.push("Orders ship once the pre-order period closes.");
+      shipping.textContent = parts.join(" ");
+    }
 
     // "6 of 10 remaining" next to the title — only once some have sold, not when sold out
     const titleEl = document.getElementById("prodTitle");

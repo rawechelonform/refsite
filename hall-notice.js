@@ -3,7 +3,9 @@
 // The wording lives in shop.html (#hallNotice) — edit it there.
 //
 // Before opening: counts down to opening.
-// During:         counts down to closing.
+// During:         not shown — the "PRE-ORDER CLOSES IN" bar takes over
+//                 (if the page is open at the moment pre-orders open, it
+//                 reloads itself to switch over).
 // After:          shows 00:00:00 and "closed".
 // It stays up the whole time — it can't be closed. The page still scrolls
 // and the shirts can still be clicked behind it.
@@ -16,6 +18,12 @@
   const opens = new Date(s.opens);
   const closes = new Date(s.closes);
   if (isNaN(opens) || isNaN(closes)) return;
+
+  // Same open/closed switch as the rest of the shop (incl. ?preview=open)
+  const P = window.REFProducts;
+  const phaseNow = () => P && P.orderingPhase ? P.orderingPhase()
+    : (Date.now() < opens ? "before" : Date.now() < closes ? "during" : "after");
+  if (phaseNow() === "during") return; // pre-order mode: no notice
 
   // Text that changes with the phase
   const PHASES = {
@@ -55,7 +63,8 @@
 
   function values() {
     const now = Date.now();
-    const phase = now < opens ? "before" : now < closes ? "during" : "after";
+    const phase = phaseNow();
+    if (phase === "during") { location.reload(); return { phase, digits: ["00","00","00","00"] }; }
     const target = phase === "before" ? opens : closes;
     const left = Math.max(0, Math.floor((target - now) / 1000));
     return {

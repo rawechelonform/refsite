@@ -244,15 +244,10 @@
     }
   }
 
-  // Private preview → act as if pre-orders are open, in this browser tab only:
-  //   - automatic when you open the site from your computer (file:// or localhost)
-  //   - on the live site: add ?preview=open to the address
-  //   - ?preview=off turns it off (also locally, to see the "closed" look)
+  // Private preview → act as if pre-orders are open, in this browser tab only.
+  // Add ?preview=open to a shop/product page address; ?preview=off ends it
+  // (closing the tab ends it too). Visitors never see it.
   const PREVIEW_KEY = "ref_preview";
-  // your computer: file://, localhost, or a home-network address (192.168.x.x,
-  // 10.x.x.x, 172.16–31.x.x) — e.g. VS Code Live Server on port 5500
-  const isLocal = location.protocol === "file:" ||
-    /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname);
   try {
     const p = new URLSearchParams(location.search).get("preview");
     if (p === "open" || p === "off") sessionStorage.setItem(PREVIEW_KEY, p);
@@ -260,7 +255,7 @@
   function previewOpen() {
     let v = null;
     try { v = sessionStorage.getItem(PREVIEW_KEY); } catch {}
-    return v ? v === "open" : isLocal;
+    return v === "open";
   }
 
   // "before" | "during" | "after" the allocation window (shop-settings.js),

@@ -1,5 +1,7 @@
-// product-scroll.js — desktop product page: the page itself stays still and
-// scrolling (mouse wheel / trackpad anywhere) moves the product photos.
+// product-scroll.js — desktop product page: scrolling (mouse wheel / trackpad,
+// anywhere on the page) first moves through the product photos; once you
+// reach the last photo, the page itself scrolls on down to "YOU MIGHT LIKE…".
+// Scrolling back up returns to the top of the page, then back through photos.
 //   - the photo column is sized to fill the screen under the menubar
 //   - the info panel still scrolls on its own when the mouse is over it
 //     (if its text runs long); the bag drawer + size guide are left alone
@@ -19,19 +21,29 @@
       return;
     }
     root.classList.add("product-fit");
-    const y = window.scrollY;
-    if (y) window.scrollTo(0, 0);
-    const top = pane.getBoundingClientRect().top;
-    pane.style.height = Math.max(240, window.innerHeight - top - BOTTOM_GAP) + "px";
+    const topInPage = pane.getBoundingClientRect().top + window.scrollY;
+    pane.style.height = Math.max(240, window.innerHeight - topInPage - BOTTOM_GAP) + "px";
   }
 
-  // Wheel anywhere (outside places that scroll themselves) → photos
+  const paneAtBottom = () => pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 1;
+  const paneAtTop = () => pane.scrollTop <= 0;
+
   window.addEventListener("wheel", (e) => {
     if (!mq.matches || e.ctrlKey) return; // ctrl+wheel = zoom
     const t = e.target;
-    if (t.closest && t.closest("#imageStack, .product-info, .cart-drawer, .size-guide, .cart-drawer-overlay, .zoom-view")) return;
-    pane.scrollBy({ top: e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY });
-    e.preventDefault();
+    if (t.closest && t.closest(".product-info, .cart-drawer, .size-guide, .cart-drawer-overlay, .zoom-view, .similar")) return;
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    if (dy > 0) {
+      // down: photos first, then the page
+      if (window.scrollY > 0 || paneAtBottom()) return; // let the page scroll
+      pane.scrollBy({ top: dy });
+      e.preventDefault();
+    } else if (dy < 0) {
+      // up: the page back to the top first, then the photos
+      if (window.scrollY > 0 || paneAtTop()) return;
+      pane.scrollBy({ top: dy });
+      e.preventDefault();
+    }
   }, { passive: false });
 
   let queued = false;

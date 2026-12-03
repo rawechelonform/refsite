@@ -18,21 +18,61 @@ function firstName(user) {
   return user && user.email ? user.email.split("@")[0] : "";
 }
 
+// pixel person (head ring + shoulders)
+const PERSON_ICON = (() => {
+  // 13×13 grid drawn at 9px → thinner lines, closer to the menubar font
+  const rows = [
+    "....#####....",
+    "...#.....#...",
+    "...#.....#...",
+    "...#.....#...",
+    "...#.....#...",
+    "....#####....",
+    "....#...#....",
+    "...#.....#...",
+    "..#.......#..",
+    ".#.........#.",
+    "#...........#",
+    "#...........#",
+    "#############",
+  ];
+  let r = "";
+  rows.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c === "#") r += `<rect x="${x}" y="${y}" width="1" height="1" fill="currentColor"/>`;
+  }));
+  return `<svg class="acct-icon" viewBox="0 0 13 13" aria-hidden="true">${r}</svg>`;
+})();
+
+// Show the icon instead of the name when the name doesn't fit its cell
+function fitAccountLinks() {
+  document.querySelectorAll("[data-account-link].is-signed-in").forEach((a) => {
+    a.classList.remove("name-overflows");
+    if (a.scrollWidth > a.clientWidth + 1) a.classList.add("name-overflows");
+  });
+}
+window.addEventListener("resize", () => requestAnimationFrame(fitAccountLinks));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAccountLinks);
+
 function updateMenubar() {
   document.querySelectorAll("[data-account-link]").forEach((a) => {
     if (current) {
       const n = firstName(current);
-      a.textContent = n;
+      // name, plus a pixel person icon that replaces it when the name
+      // doesn't fit (phones) — see fitAccountLinks()
+      a.innerHTML = '<span class="acct-name"></span>' + PERSON_ICON;
+      a.querySelector(".acct-name").textContent = n;
       a.title = "Account — " + (current.displayName || current.email || "");
       a.setAttribute("aria-label", "Account: " + n);
       a.classList.add("is-signed-in");
     } else {
       a.textContent = "SIGN IN";
+      a.classList.remove("name-overflows");
       a.title = "Sign in";
       a.removeAttribute("aria-label");
       a.classList.remove("is-signed-in");
     }
   });
+  requestAnimationFrame(fitAccountLinks);
 }
 
 function emit() {
