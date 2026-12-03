@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <!-- freshness check: if this page is an old cached copy, reload once (build id stamped at deploy) -->
+  <script>(function(){var B="__BUILD__";if(B.indexOf("__")===0)return;fetch("/version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var k="ref_fresh_"+j.v;if(j.v&&j.v!==B&&!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}}).catch(function(){})})();</script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Crosshair — Chrome pointer-lock (robust)</title>

@@ -13,6 +13,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Cache-busting: Neocities sends no Cache-Control header, so browsers keep
+      # old copies. Stamp every page with this commit's id, write version.json
+      # (pages compare against it and reload once if they're stale), and point
+      # every ?v= on .js/.css/.html links at the new id so assets refetch too.
+      - name: Stamp build version
+        run: |
+          V="${GITHUB_SHA::7}"
+          echo "{\"v\":\"$V\"}" > version.json
+          sed -i -E "s/__BUILD__/$V/g; s/\.(js|css|html)\?v=[A-Za-z0-9_.-]+/.\1?v=$V/g" *.html *.js
+
       - name: Deploy to Neocities
         uses: bcomnes/deploy-to-neocities@v3
         with:
