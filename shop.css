@@ -367,3 +367,26 @@ body.menu-transparent .brand-link:hover {
   transition: opacity 300ms ease;
 }
 .reg-banner.show { opacity: 1; }
+
+/* ===== Very big screens (wider than 1920px) =====
+   Grow the shirts, gaps and labels in proportion to the screen (same look
+   as at 1920px, just bigger). shop.js still balances the title spacing.
+   --k = 1px at 1920 wide. */
+@media (min-width: 1920px) {
+  :root {
+    --k: calc(100vw / 1920);
+    --maxw: calc(1200 * var(--k));
+    --grid-gap: calc(50 * var(--k));
+    --grid-pad: calc(24 * var(--k));
+    --soon-size: calc(72 * var(--k));
+  }
+  .coming-soon { margin-top: calc(232 * var(--k)); }
+  .shop-font .item .meta,
+  .shop-font .item .meta-name,
+  .shop-font .item .meta-price,
+  .shop-font .item *,
+  .shop-font .meta *,
+  .shop-font .meta-name *,
+  .shop-font .meta-price * { font-size: calc(11 * var(--k)) !important; }
+  .item .meta { padding: calc(8 * var(--k)) calc(10 * var(--k)); }
+}

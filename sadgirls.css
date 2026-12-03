@@ -416,3 +416,30 @@ body {
     margin-right: calc(50% - 50vw);
   }
 }
+
+/* ===== Very big screens (wider than 1920px) =====
+   Grow in proportion to the screen (same look as at 1920px, just bigger),
+   so the photos, thumbnails and video keep their sizes relative to each
+   other. --k = 1px at 1920 wide. */
+@media (min-width: 1920px) {
+  :root {
+    --k: calc(100vw / 1920);
+    --maxw: calc(1040 * var(--k));
+    --right-gutter: calc(80 * var(--k));
+    --caption-gap: calc(16 * var(--k));
+    --caption-maxw: calc(260 * var(--k));
+    --caption-size-max: calc(11 * var(--k));
+    --caption-size-ideal: calc(11 * var(--k));
+  }
+  .section-title { font-size: calc(50 * var(--k)); }
+  .section-title > span { padding-left: calc(50 * var(--k)); }
+  .thumbBarWrap { margin-top: calc(12 * var(--k)); }
+  .thumbBar { gap: calc(12 * var(--k)); }
+  .thumb img { height: calc(50 * var(--k)); }
+  .sg-video { margin-top: calc(72 * var(--k)); }
+  .video-frame { width: min(80vw, calc(1100 * var(--k))); }
+  .video-play-icon {
+    top: calc(16 * var(--k)); right: calc(16 * var(--k));
+    width: calc(26 * var(--k)); height: calc(26 * var(--k));
+  }
+}

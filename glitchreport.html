@@ -10,7 +10,7 @@
 
   <link rel="preload" as="image" href="avatar/avatar_intro.png">
   <!-- bump the cache-buster -->
-  <link rel="stylesheet" href="glitchreport.css?v=307">
+  <link rel="stylesheet" href="glitchreport.css?v=311">
 </head>
 <body>
   <!-- Fixed top-right back link -->
@@ -28,7 +28,10 @@
 
     <div class="terminal">
       <div class="line">
-        <span id="static-part"></span><span id="typed-part"></span>
+        <span class="line-text"><span id="static-part"></span><span id="typed-part"></span></span>
+        <!-- invisible full copy of the line: holds its final width so the
+             text is centered from the start (glitchreport.js fills it) -->
+        <span class="line-ghost" id="line-ghost" aria-hidden="true"></span>
       </div>
 
       <div class="prompt" id="prompt">
@@ -70,7 +73,7 @@
     </div>
   </div>
 
-  <script src="glitchreport.js?v=306"></script>
+  <script src="glitchreport.js?v=308"></script>
   <script>
     (function(){
       const params = new URLSearchParams(location.search);

@@ -323,3 +323,20 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system
     will-change: width, height, left, top, opacity;
   }
 }
+
+/* ===== Very big screens (wider than 1920px) =====
+   Grow in proportion to the screen (same look as at 1920px, just bigger).
+   --k = 1px at 1920 wide. */
+@media (min-width: 1920px) {
+  :root {
+    --k: calc(100vw / 1920);
+    --maxw: calc(1200 * var(--k));
+    --gap: calc(16 * var(--k));
+    --hero-title-size: calc(96 * var(--k));
+    --lb-gap: calc(12 * var(--k));
+    --lb-edge-margin: calc(32 * var(--k));
+  }
+  .cols { padding: 0 calc(24 * var(--k)); }
+  .overlay .label { font-size: calc(16 * var(--k)); }
+  .lb-caption { font-size: calc(11 * var(--k)); }
+}

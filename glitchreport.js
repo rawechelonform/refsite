@@ -541,15 +541,18 @@ function ensureIOSChromeCE(){
 }
 
 // ===== TERMINAL =====
+const STATIC_TEXT = "REGISTRATION TERMINAL //";
+const TYPED_TEXT  = " FOR GLITCH REPORT ENTER EMAIL + PRESS ENTER";
+
 function startTerminalSequence(){
-  if (staticEl) staticEl.textContent = "REGISTRATION TERMINAL //";
+  if (staticEl) staticEl.textContent = STATIC_TEXT;
 
   if (isAndroid && promptEl && !promptEl.classList.contains("show")) {
     promptEl.classList.add("show");
   }
 
   setTimeout(() => {
-    typeWriter(" ENTER EMAIL FOR GLITCH REPORT + PRESS ENTER", typeEl, 50, () => {
+    typeWriter(TYPED_TEXT, typeEl, 50, () => {
       if (promptEl && !promptEl.classList.contains("show")) promptEl.classList.add("show");
       if (!isTouch) { inputEl && inputEl.focus(); }
       if (isTouch) enableMobileIME();
@@ -955,6 +958,13 @@ function startAvatar(){
   const img = new Image();
   img.onload = () => {
     figureEl.style.backgroundImage = `url("${SPRITE_PATH}")`;
+    // She starts just off the left edge of the screen and walks to her spot
+    // at a steady pace, so on a bigger screen the walk is longer.
+    const r = figureEl.getBoundingClientRect();     // her final spot
+    const dist = Math.max(0, r.right);              // to fully off screen
+    const pace = r.width * 4.5;                     // px per second
+    figureEl.style.setProperty("--walk-from", (-dist) + "px");
+    figureEl.style.setProperty("--walk-duration", Math.max(0.8, dist / pace).toFixed(2) + "s");
     figureEl.classList.add("walking");
     figureEl.addEventListener("animationend", (e) => {
       if (e.animationName !== "walk-in") return;
@@ -969,6 +979,8 @@ function startAvatar(){
 
 // ===== INIT =====
 document.addEventListener("DOMContentLoaded", () => {
+  const ghost = document.getElementById("line-ghost");
+  if (ghost) ghost.textContent = STATIC_TEXT + TYPED_TEXT;
   bindPrompt();
   startAvatar();
   if (!isIOSChrome) requestAnimationFrame(caretRAF); // CE paints for iOS Chrome

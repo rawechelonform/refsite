@@ -30,7 +30,9 @@
   /* stride + stop position */
   --avatar-step-speed: 0.5s;
   --walk-duration: 1.2s;
-  --walk-end: clamp(220px, 38vw, 380px);
+  --walk-end: clamp(220px, 38vw, 380px); /* tablets: where she stops */
+  /* --walk-from / --walk-duration are set by glitchreport.js (she walks in
+     from off screen; bigger screen = longer walk) */
 }
 
 * { box-sizing: border-box; }
@@ -98,22 +100,12 @@ html, body {
 }
 .stage, .terminal { width: 100%; }
 
-@media (min-width: 880px) {
-  .wrap {
-    grid-template-columns: 340px minmax(520px, 1fr);
-    gap: 12px;
-    align-items: center;
-  }
-  .stage { justify-self: start; }
-  .terminal { justify-self: start; }
-}
-
 .stage {
   position: relative;
   height: clamp(180px, 36vh, 280px);
   max-width: min(360px, 92vw);
   background: var(--bg);
-  overflow: hidden;
+  overflow: visible; /* she walks in from the screen edge */
 }
 
 /* terminal */
@@ -124,6 +116,11 @@ html, body {
   grid-template-rows: auto auto var(--hint-row-h);
   row-gap: var(--term-gap);
 }
+
+/* the line + an invisible full copy stacked in the same spot */
+.line { display: grid; }
+.line > * { grid-area: 1 / 1; }
+.line-ghost { visibility: hidden; }
 
 /* system line + prompt line */
 .line {
@@ -227,7 +224,7 @@ html, body {
 .figure {
   position: absolute;
   bottom: calc(40px + 2vh);
-  left: -120px;
+  left: calc(var(--walk-end) - 120px); /* her final spot (tablets) */
   width: var(--avatar-w);
   height: var(--avatar-h);
   overflow: hidden;
@@ -238,7 +235,9 @@ html, body {
                    calc(var(--avatar-src-h) * var(--avatar-scale));
   image-rendering: pixelated;
   transform-origin: bottom left;
+  opacity: 0; /* hidden until she starts walking in */
 }
+.figure.walking, .figure.forward { opacity: 1; }
 
 .figure.walking {
   animation: walk-in var(--walk-duration) linear forwards,
@@ -247,13 +246,12 @@ html, body {
 
 .figure.forward {
   background-position: calc(-2 * var(--avatar-w)) var(--avatar-cropY);
-  transform: translateX(var(--walk-end));
 }
 
+/* from off screen (left) to her spot */
 @keyframes walk-in {
-  0%   { transform: translateX(0); opacity: 0; }
-  10%  { opacity: 1; }
-  100% { transform: translateX(var(--walk-end)); }
+  from { transform: translateX(var(--walk-from, -120px)); }
+  to   { transform: translateX(0); }
 }
 @keyframes avatar-walk {
   from { background-position: 0 var(--avatar-cropY); }
@@ -289,16 +287,15 @@ html, body {
   .line { margin-top: 0; }
   .figure {
     left: 50%;
-    transform: translateX(calc(-50% - 120px));
+    transform: translateX(-50%);
   }
   .figure.forward {
     background-position: calc(-2 * var(--avatar-w)) var(--avatar-cropY);
     transform: translateX(-50%);
   }
   @keyframes walk-in {
-    0%   { transform: translateX(calc(-50% - 120px)); opacity: 0; }
-    10%  { opacity: 1; }
-    100% { transform: translateX(-50%); }
+    from { transform: translateX(calc(-50% + var(--walk-from, -120px))); }
+    to   { transform: translateX(-50%); }
   }
 }
 
@@ -444,3 +441,47 @@ html.ios-safari #typed .cursor-block {
   white-space: normal;
   word-break: break-word;
 }
+
+/* Desktop: the text sits in the middle of the screen and the avatar stands
+   just to its left. Middle column = the text's width; the side columns
+   share what's left equally, which keeps the text centered. */
+@media (min-width: 880px) {
+  :root { --glitch-shift: 90px; } /* ← how far right of center the text sits */
+  .wrap {
+    grid-template-columns: minmax(120px, 1fr) minmax(0, max-content) minmax(120px, 1fr);
+    gap: 12px;
+    align-items: center;
+    /* extra left padding pushes everything right by --glitch-shift */
+    padding-left: calc(clamp(12px, 3.5vw, 24px) + 2 * var(--glitch-shift));
+  }
+  .stage { grid-column: 1; width: 100%; max-width: none; justify-self: stretch; }
+  .terminal { grid-column: 2; }
+  /* typing an email / hints don't widen the column (no re-centering) */
+  .prompt, .hint { contain: inline-size; }
+  .figure { left: calc(100% - var(--avatar-w)); }  /* right next to the text */
+}
+
+/* === Very big screens (wider than 1920px) ===
+   Grow the text + avatar in proportion to the screen.
+   --k = 1px at 1920 wide. */
+@media (min-width: 1920px) {
+  :root {
+    --k: calc(100vw / 1920);
+    --term-font-size: calc(20 * var(--k));
+    --term-gap: calc(8 * var(--k));
+    --glitch-shift: calc(90 * var(--k));
+  }
+  .wrap {
+    grid-template-columns: minmax(calc(120 * var(--k)), 1fr) minmax(0, max-content) minmax(calc(120 * var(--k)), 1fr);
+    gap: calc(12 * var(--k));
+  }
+  .stage { height: calc(280 * var(--k)); }
+  .terminal { padding: calc(24 * var(--k)); }
+  .hint { font-size: calc(16 * var(--k)); }
+  .back-fixed { font-size: calc(16 * var(--k)); }
+}
+/* the walking avatar's size is a plain number, so it steps up instead */
+@media (min-width: 2400px) { :root { --avatar-scale: 0.275; } }
+@media (min-width: 2880px) { :root { --avatar-scale: 0.33; } }
+@media (min-width: 3400px) { :root { --avatar-scale: 0.39; } }
+@media (min-width: 3840px) { :root { --avatar-scale: 0.44; } }

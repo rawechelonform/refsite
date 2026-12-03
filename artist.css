@@ -206,3 +206,15 @@ body.debug .right-col{ outline:2px dashed #00ff00; }
     bottom: auto;
   }
 }
+
+/* === Very big screens (wider than 1920px) ===
+   Grow everything in proportion to the screen, so the page looks the same
+   as it does on a 1920px screen, just bigger. --k = 1px at 1920 wide. */
+@media (min-width:1920px){
+  :root{ --k: calc(100vw / 1920); --maxw: calc(1200 * var(--k)); }
+  .about-grid{ margin-top: calc(48 * var(--k)) !important; column-gap: calc(5 * var(--k)) !important; }
+  .about-photo{ max-width: calc(420 * var(--k)) !important; }
+  .right-col{ gap: calc(14 * var(--k)) !important; }
+  .bio{ font-size: calc(13 * var(--k)); }
+  #reg-banner{ font-size: calc(13 * var(--k)); }
+}
