@@ -251,6 +251,19 @@ body {
   flex: none;
   width: 48px;
   line-height: 0;
+  position: relative;
+}
+.account-order-thumb .account-order-back {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .12s ease;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .account-order-thumb:hover .account-order-back { opacity: 1; }
 }
 .account-order-thumb img {
   width: 100%;

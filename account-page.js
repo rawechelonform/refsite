@@ -131,7 +131,15 @@ function renderOrders(orders) {
         img.alt = it.name;
         img.loading = "lazy";
         img.addEventListener("error", () => a.remove(), { once: true });
-        a.appendChild(img);
+        // flips to the back (photo 2) on hover, like the common hall
+        const back = document.createElement("img");
+        back.className = "account-order-back";
+        back.src = window.REFProducts.imagePath(id, 2);
+        back.alt = "";
+        back.setAttribute("aria-hidden", "true");
+        back.loading = "lazy";
+        back.addEventListener("error", () => back.remove(), { once: true });
+        a.append(img, back);
         li.appendChild(a);
       }
       const text = document.createElement("span");
@@ -343,7 +351,8 @@ if (!acct.configured) {
     }
     // came here from a heart (account.html?next=…) → save it, then go back
     const next = new URLSearchParams(location.search).get("next");
-    if (next && /^[\w.-]+\.html([?#].*)?$/.test(next)) {
+    // a page on this site: "product.html?id=101", or "product?id=101" (Neocities drops .html)
+    if (next && /^[\w-]+(\.html)?([?#].*)?$/.test(next)) {
       const back = () => location.replace(next);
       if (window.refFavorites.synced) back();
       else {
