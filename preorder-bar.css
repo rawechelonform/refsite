@@ -5,7 +5,7 @@
   left: 0;
   right: 0;
   top: calc(var(--barh, 24px) + env(safe-area-inset-top, 0px)); /* preorder-bar.js sets the exact spot */
-  z-index: 9998; /* just under the menubar (9999); the bag drawer opens above */
+  z-index: 8999; /* under the menubar (9999) and the Common Hall notice (9000); the bag drawer opens above */
   display: flex;
   justify-content: center;
   align-items: baseline;
@@ -36,8 +36,9 @@
 }
 .preorder-bar-clock b { font-weight: normal; font-variant-numeric: tabular-nums; }
 
-/* After the batch closes: "BATCH 001 — CLOSED. NOTIFY ME OF BATCH 002." */
-.preorder-bar.is-closed { gap: .9em; }
+/* Before / after the batch: "PRE-ORDER FOR BATCH 001 OPENS … NOTIFY ME." and
+   "BATCH 001 — CLOSED. NOTIFY ME OF BATCH 002." */
+.preorder-bar.is-closed { gap: .9em; flex-wrap: wrap; row-gap: 3px; } /* small phones: second half drops to a new line */
 .preorder-bar a {
   pointer-events: auto; /* the bar itself lets clicks through; the link doesn't */
   color: inherit;
@@ -60,7 +61,7 @@
 .preorder-bar-anchor {
   position: sticky;
   /* top + margins are set by preorder-bar.js */
-  z-index: 9998;
+  z-index: 8999; /* same as the bar */
   align-self: stretch;
   height: 0;
   pointer-events: none;

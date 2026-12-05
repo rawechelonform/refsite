@@ -260,7 +260,7 @@
       b.classList.add("is-disabled");
     });
     const btn = document.querySelector(".buy-button");
-    if (btn && !btn.classList.contains("is-coming-soon") && !btn.classList.contains("is-notify")) {
+    if (btn && !btn.classList.contains("is-notify") && !btn.classList.contains("is-coming-soon")) {
       btn.disabled = true;
       btn.textContent = "SOLD OUT";
       btn.classList.add("is-sold-out");
@@ -271,10 +271,20 @@
     const btn = document.querySelector(".buy-button");
     if (!btn || !product) return;
 
-    // Batch closed → "TITLE - SOLD OUT", sizes greyed out (product.css,
-    // .batch-closed), and the button becomes NOTIFY ME → Glitch Report sign-up
-    if (window.REFProducts.orderingPhase() === "after") {
-      document.documentElement.classList.add("batch-closed");
+    // Before the batch opens → sizes work as normal (so it feels like it's
+    // coming), but the button is COMING SOON and can't be pressed
+    if (window.REFProducts.orderingPhase() === "before") {
+      btn.disabled = true;
+      btn.textContent = "COMING SOON";
+      btn.classList.add("is-sold-out", "is-coming-soon");
+      return;
+    }
+
+    // After the batch closes → "TITLE - SOLD OUT", sizes greyed out
+    // (product.css, .ordering-off), and the button becomes NOTIFY ME → the
+    // Glitch Report sign-up
+    if (!window.REFProducts.orderingOpen()) {
+      document.documentElement.classList.add("ordering-off");
       const titleEl = document.getElementById("prodTitle");
       if (titleEl) {
         const tag = document.createElement("span");
@@ -285,14 +295,6 @@
       btn.textContent = "NOTIFY ME";
       btn.classList.add("is-notify");
       btn.addEventListener("click", () => { location.href = "glitchreport.html"; });
-      return;
-    }
-
-    // Before the batch opens → COMING SOON, can't add
-    if (!window.REFProducts.orderingOpen()) {
-      btn.disabled = true;
-      btn.textContent = "COMING SOON";
-      btn.classList.add("is-sold-out", "is-coming-soon");
       return;
     }
 
@@ -476,12 +478,6 @@
   // ----- Init -----
 
   function init() {
-    // Product pages are closed until the batch opens → back to the hall
-    // (after it closes they stay viewable, with buying off)
-    if (!window.REFProducts.pagesOpen()) {
-      location.replace("shop.html");
-      return;
-    }
     const id = (new URLSearchParams(location.search).get("id") || "").trim();
     if (!id) {
       renderProduct(null, "", []);

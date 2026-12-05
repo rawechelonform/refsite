@@ -25,8 +25,10 @@
   color: #fff;
   font-family: "ocr-a-std", "OCR A Std", "OCR A", monospace;
   animation: hall-notice-in .25s ease-out;
-  pointer-events: none; /* page scrolls + shirts stay clickable behind it */
+  cursor: pointer; /* click the dimmed background → closes (hall-notice.js) */
+  transition: opacity .25s ease-out;
 }
+.hall-notice.is-leaving { opacity: 0; pointer-events: none; }
 
 .hall-notice-panel {
   width: min(560px, 100%);
@@ -38,7 +40,7 @@
   background: rgba(8, 10, 10, .82);
   box-shadow: 0 0 0 4px rgba(0, 0, 0, .35), 0 20px 60px rgba(0, 0, 0, .6);
   text-align: center;
-  pointer-events: auto;
+  cursor: default;
 }
 
 .hall-notice-head {
@@ -136,6 +138,10 @@
   .hall-notice, .hall-notice-notify { animation: none; }
 }
 
+/* phones get the short dates + a line break (below) */
+.hall-notice-window .dates-short { display: none; }
+.phone-break { display: none; }
+
 @media (max-width: 600px) {
   .hall-notice-panel { padding: 22px 18px 24px; }
   .hall-notice-head { font-size: 9px; letter-spacing: .12em; }
@@ -143,4 +149,10 @@
   .hall-notice-clock { font-size: 24px; gap: 3px; flex-wrap: wrap; }
   .hall-notice-window, .hall-notice-until { font-size: 11px; }
   .hall-notice-window b { font-size: 13px; }
+  .hall-notice-window .dates-long { display: none; }   /* "FEBRUARY 1 – 15, 2027" instead */
+  .hall-notice-window .dates-short { display: inline-block; }
+}
+/* phones held upright: "PRE-ORDERS FOR RATIONS / WILL BE ACCEPTED" */
+@media (max-width: 600px) and (orientation: portrait) {
+  .phone-break { display: inline; }
 }

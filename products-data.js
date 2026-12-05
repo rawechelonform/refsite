@@ -360,14 +360,8 @@
     return ph === "during" || ph === "always";
   }
 
-  // Product pages can be looked at once a batch has opened — also after it
-  // closes (view only, no buying). Before opening they stay closed.
-  function pagesOpen() {
-    return orderingPhase() !== "before";
-  }
-
   window.REFProducts = {
-    renderPrice, orderingOpen, orderingPhase, previewOpen, pagesOpen,
+    renderPrice, orderingOpen, orderingPhase, previewOpen,
     timeLeft, pad2, runCountdown, randomDigits,
     loadProducts, imagePath, photoPair, cartImageFile, findImages,
     loadSizeCharts, SIZE_ORDER, normSize, availableSizes, loadStock, remainingFor

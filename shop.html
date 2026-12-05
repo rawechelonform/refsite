@@ -18,8 +18,8 @@
 
   <!-- Cart drawer styles -->
   <link rel="stylesheet" href="cart.css?v=3">
-  <link rel="stylesheet" href="preorder-bar.css?v=12">
-  <link rel="stylesheet" href="hall-notice.css?v=4">
+  <link rel="stylesheet" href="preorder-bar.css?v=14">
+  <link rel="stylesheet" href="hall-notice.css?v=6">
 
   <style>html,body{margin:0;padding:0}</style>
 </head>
@@ -53,10 +53,11 @@
 
       <div class="hall-notice-batch" aria-label="BATCH 001">BATCH <span data-notice-batch>OO1</span></div>
 
-      <!-- the dates ("FEBRUARY 1, 2027 – FEBRUARY 15, 2027") come from shop-settings.js -->
+      <!-- the dates come from shop-settings.js: "FEBRUARY 1, 2027 – FEBRUARY 15, 2027",
+           or "FEBRUARY 1 – 15, 2027" on phones (hall-notice.css) -->
       <p class="hall-notice-window">
-        PRE-ORDERS FOR RATIONS WILL BE ACCEPTED<br>
-        <b data-notice-dates></b>
+        PRE-ORDERS FOR RATIONS<br class="phone-break"> WILL BE ACCEPTED<br>
+        <b class="dates-long" data-notice-dates></b><b class="dates-short" data-notice-dates-short></b>
       </p>
 
       <p class="hall-notice-body">Quantities are limited.</p>
@@ -113,11 +114,11 @@
   <!-- scripts -->
   <script src="menubar.js?v=mb33" defer></script>
   <script src="shop-settings.js?v=4" defer></script>
-  <script src="products-data.js?v=16" defer></script>
-  <script src="shop.js?v=mb29" defer></script>
-  <script src="preorder-bar.js?v=17" defer></script>
+  <script src="products-data.js?v=17" defer></script>
+  <script src="shop.js?v=mb30" defer></script>
+  <script src="preorder-bar.js?v=20" defer></script>
   <script src="cart.js?v=16" defer></script>
-  <script src="hall-notice.js?v=7" defer></script>
+  <script src="hall-notice.js?v=9" defer></script>
   <script src="reg-banner.js?v=1" defer></script>
 </body>
 </html>

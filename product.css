@@ -227,8 +227,8 @@ body {
   pointer-events: none;
 }
 
-/* batch closed (product.js): every size greyed out, like a disabled one */
-.batch-closed .product-size-pill {
+/* after the batch closes (product.js): every size greyed out */
+.ordering-off .product-size-pill {
   color: #666;
   opacity: 0.75;
   cursor: default;

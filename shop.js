@@ -70,16 +70,14 @@
     });
     card.addEventListener("contextmenu", (e) => e.preventDefault());
 
-    // Whole card opens product.html?id=101 (click, or Enter / Space) — once
-    // the batch has opened (also after it closes: view only). Not before.
-    if (window.REFProducts.pagesOpen()) {
-      const open = () => { window.location.href = "product.html?id=" + encodeURIComponent(id); };
-      card.addEventListener("click", open);
-      card.tabIndex = 0;
-      card.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
-      });
-    }
+    // Whole card opens product.html?id=101 (click, or Enter / Space) —
+    // always; outside the pre-order window the page is view only
+    const open = () => { window.location.href = "product.html?id=" + encodeURIComponent(id); };
+    card.addEventListener("click", open);
+    card.tabIndex = 0;
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+    });
 
     return card;
   }

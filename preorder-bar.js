@@ -2,8 +2,11 @@
 // allocation; ?preview=open shows the open bar early in your own browser).
 //   While pre-orders are open: "PRE-ORDER CLOSES IN 60 DAYS [HH:MM:SS]" on
 //     the Common Hall + product pages.
+//   Before they open: "PRE-ORDER FOR BATCH 001 OPENS FEBRUARY 1 – 15, 2027.
+//     NOTIFY ME." on the Common Hall + product pages.
 //   After they close: "BATCH 001 — CLOSED. NOTIFY ME OF BATCH 002." on the
-//     Common Hall + product pages ("NOTIFY ME" → the Glitch Report sign-up).
+//     Common Hall + product pages.
+//   ("NOTIFY ME" → the Glitch Report sign-up)
 // Look: preorder-bar.css.
 
 (function () {
@@ -21,14 +24,27 @@
   const hallText = hallTitle && hallTitle.querySelector("span");
 
   const phase = P.orderingPhase();
-  const closed = phase === "after";
-  if (phase !== "during" && !closed) return;
+  if (phase === "always") return;
+  const notice = phase !== "during"; // before or after: words, no clock
+  const batch = String(a.batch || "");
 
   const bar = document.createElement("div");
   bar.className = "preorder-bar";
-  if (closed) {
+  if (phase === "before") {
+    // "FEBRUARY 1 – 15, 2027" (or "JANUARY 25 – FEBRUARY 8, 2027")
+    const opens = new Date(a.opens);
+    const part = (d, opts) => d.toLocaleDateString("en-US", { ...opts, timeZone: "America/New_York" }).toUpperCase();
+    const [m1, d1, m2, d2, y] = [
+      part(opens, { month: "long" }), part(opens, { day: "numeric" }),
+      part(closes, { month: "long" }), part(closes, { day: "numeric" }), part(closes, { year: "numeric" }),
+    ];
+    const dates = m1 === m2 ? `${m1} ${d1} – ${d2}, ${y}` : `${m1} ${d1} – ${m2} ${d2}, ${y}`;
+    bar.classList.add("is-closed");
+    bar.innerHTML =
+      `<span class="preorder-bar-label">PRE-ORDER FOR BATCH ${batch} OPENS ${dates}.</span>` +
+      `<span class="preorder-bar-label"><a href="glitchreport.html">NOTIFY ME</a>.</span>`;
+  } else if (phase === "after") {
     // "001" → "002" (keeps the zeros)
-    const batch = String(a.batch || "");
     const next = String((parseInt(batch, 10) || 0) + 1).padStart(batch.length, "0");
     bar.classList.add("is-closed");
     bar.innerHTML =
@@ -108,7 +124,7 @@
     slot.after(spacer);
   }
 
-  if (closed) return; // no clock
+  if (notice) return; // no clock
 
   // "60 DAYS [HH:MM:SS]", with the shared load-in scramble (products-data.js)
   P.runCountdown(4, (locked) => {

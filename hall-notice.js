@@ -2,8 +2,9 @@
 // Common Hall page. Dates/numbers live in shop-settings.js (allocation).
 // The wording lives in shop.html (#hallNotice) — edit it there.
 //
-// Before opening: counts down to opening. It stays up the whole time — it
-//                 can't be closed. The page still scrolls behind it.
+// Before opening: counts down to opening. Clicking the dimmed background
+//                 (or Esc) closes it to show the Common Hall; it stays
+//                 closed for the rest of the visit (this browser tab).
 // During:         not shown — the "PRE-ORDER CLOSES IN" bar takes over
 //                 (if the page is open at the moment pre-orders open, it
 //                 reloads itself to switch over).
@@ -23,11 +24,22 @@
   const P = window.REFProducts;
   if (!P || P.orderingPhase() !== "before") return; // only before opening
 
+  // Already closed during this visit → don't show it again
+  const SEEN_KEY = "ref_hall_notice_closed";
+  try { if (sessionStorage.getItem(SEEN_KEY)) return; } catch {}
+
   // "FEBRUARY 1, 2027 – FEBRUARY 15, 2027"
   const fmt = (d) => d.toLocaleDateString("en-US", {
     month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York",
   }).toUpperCase();
   const dates = `${fmt(opens)} – ${fmt(closes)}`;
+  // phones: "FEBRUARY 1 – 15, 2027" (or "JANUARY 25 – FEBRUARY 8, 2027")
+  const part = (d, opts) => d.toLocaleDateString("en-US", { ...opts, timeZone: "America/New_York" }).toUpperCase();
+  const [m1, d1, m2, d2, y] = [
+    part(opens, { month: "long" }), part(opens, { day: "numeric" }),
+    part(closes, { month: "long" }), part(closes, { day: "numeric" }), part(closes, { year: "numeric" }),
+  ];
+  const datesShort = m1 === m2 ? `${m1} ${d1} – ${d2}, ${y}` : `${m1} ${d1} – ${m2} ${d2}, ${y}`;
 
   const $ = (sel) => box.querySelector(sel);
   const set = (sel, text) => box.querySelectorAll(sel).forEach((el) => { el.textContent = text; });
@@ -38,6 +50,7 @@
   const batchEl = box.querySelector(".hall-notice-batch");
   if (batchEl) batchEl.setAttribute("aria-label", "BATCH " + s.batch);
   set("[data-notice-dates]", dates);
+  set("[data-notice-dates-short]", datesShort);
 
   // DD HH MM SS, with the shared load-in scramble (products-data.js)
   const CELLS = ["[data-clock-d]", "[data-clock-h]", "[data-clock-m]", "[data-clock-s]"];
@@ -47,4 +60,19 @@
     [t.d, t.h, t.m, t.s].forEach((n, i) => set(CELLS[i], locked(i) ? P.pad2(n) : P.randomDigits(2)));
   });
   box.hidden = false;
+
+  // Click outside the panel (the dimmed background) or press Esc → close
+  function close() {
+    try { sessionStorage.setItem(SEEN_KEY, "1"); } catch {}
+    box.classList.add("is-leaving");
+    setTimeout(() => { box.hidden = true; }, 250);
+    document.removeEventListener("keydown", onKey);
+  }
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  box.addEventListener("click", (e) => { if (e.target === box) close(); });
+  // phones: a tap on the dimmed background closes it straight away
+  box.addEventListener("touchend", (e) => {
+    if (e.target === box) { e.preventDefault(); close(); }
+  });
+  document.addEventListener("keydown", onKey);
 })();

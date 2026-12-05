@@ -3,8 +3,8 @@
 //   - pick a size on the page, then ADD puts it in the bag (the page's own
 //     ADD TO BAG logic, so sold-out / sales caps still apply)
 //   - no size picked → the page scrolls to the sizes and says so
-//   - before pre-orders open it says COMING SOON (and SOLD OUT when sold out);
-//     after the batch closes, NOTIFY ME
+//   - before pre-orders open it says COMING SOON; after the batch closes,
+//     NOTIFY ME (→ Glitch Report); SOLD OUT when an item hits its sales cap
 // The page's own ADD TO BAG button + price are hidden on phones (product.css).
 // Desktop is unchanged. Look: product.css (.buybar).
 
