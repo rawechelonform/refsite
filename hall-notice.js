@@ -23,9 +23,11 @@
   const P = window.REFProducts;
   if (!P || P.orderingPhase() !== "before") return; // only before opening
 
+  // "FEBRUARY 1, 2027 – FEBRUARY 15, 2027"
   const fmt = (d) => d.toLocaleDateString("en-US", {
     month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York",
   }).toUpperCase();
+  const dates = `${fmt(opens)} – ${fmt(closes)}`;
 
   const $ = (sel) => box.querySelector(sel);
   const set = (sel, text) => box.querySelectorAll(sel).forEach((el) => { el.textContent = text; });
@@ -35,8 +37,7 @@
   set("[data-notice-batch]", String(s.batch).replace(/0/g, "O"));
   const batchEl = box.querySelector(".hall-notice-batch");
   if (batchEl) batchEl.setAttribute("aria-label", "BATCH " + s.batch);
-  set("[data-notice-opens]", fmt(opens));
-  set("[data-notice-closes]", fmt(closes));
+  set("[data-notice-dates]", dates);
 
   // DD HH MM SS, with the shared load-in scramble (products-data.js)
   const CELLS = ["[data-clock-d]", "[data-clock-h]", "[data-clock-m]", "[data-clock-s]"];

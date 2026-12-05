@@ -66,7 +66,13 @@
   line-height: 1.7;
   letter-spacing: .12em;
 }
-.hall-notice-window b { font-weight: normal; white-space: nowrap; }
+.hall-notice-window b {            /* the dates, a bit bigger than the line above */
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: normal;
+  white-space: nowrap;
+}
 
 .hall-notice-body {
   margin: 0 auto 26px;
@@ -106,34 +112,28 @@
   font-size: 12px;
   letter-spacing: .2em;
 }
-.hall-notice-status {
-  margin-top: 36px; /* extra row of space under the clock */
-  font-size: 12px;
-  letter-spacing: .2em;
-  color: #ff5a4a; /* like the red sign in the hall */
-  animation: hall-notice-blink 1.4s steps(1) infinite;
-}
 
 
 /* "Notify me of pre-order opening" → Glitch Report sign-up */
 .hall-notice-notify {
   display: inline-block;
   font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  margin-top: 10px; /* sits close under STAND BY */
+  margin-top: 32px; /* space under the clock */
   font-size: 11px;
   letter-spacing: .08em;
-  color: #fff;
+  color: #ff5a4a; /* red + blinking, like the red sign in the hall */
   text-decoration: underline;
   text-underline-offset: 3px;
+  animation: hall-notice-blink 1.4s steps(1) infinite;
 }
 .hall-notice-notify:hover,
-.hall-notice-notify:focus-visible { color: #ff5a4a; outline: none; }
+.hall-notice-notify:focus-visible { animation: none; outline: none; } /* holds still under the mouse */
 
 @keyframes hall-notice-blink { 50% { opacity: .25; } }
 @keyframes hall-notice-in { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hall-notice, .hall-notice-status { animation: none; }
+  .hall-notice, .hall-notice-notify { animation: none; }
 }
 
 @media (max-width: 600px) {
@@ -141,5 +141,6 @@
   .hall-notice-head { font-size: 9px; letter-spacing: .12em; }
   .hall-notice-batch { font-size: 24px; }
   .hall-notice-clock { font-size: 24px; gap: 3px; flex-wrap: wrap; }
-  .hall-notice-window, .hall-notice-until, .hall-notice-status { font-size: 11px; }
+  .hall-notice-window, .hall-notice-until { font-size: 11px; }
+  .hall-notice-window b { font-size: 13px; }
 }
