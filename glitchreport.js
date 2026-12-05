@@ -18,6 +18,16 @@ const SPRITE_PATH = "avatar/avatar_intro.png";
 
 // Diagnostics
 const params = new URLSearchParams(location.search);
+
+// Which list: glitchreport.html → Glitch Report group (general newsletter);
+// glitchreport.html?list=batch → Batch Notifications group (the shop's
+// NOTIFY ME links). Each MailerLite form adds people to its own group
+// (MailerLite → Forms → Embedded forms → the form's settings).
+const LIST = params.get("list") === "batch" ? "batch" : "glitch";
+const ML_FORMS = {
+  glitch: "https://assets.mailerlite.com/jsonp/1876316/forms/169740892998993529/subscribe",
+  batch:  "https://assets.mailerlite.com/jsonp/1876316/forms/206052676851467272/subscribe",
+};
 const DIAG = params.get("diag") === "1";
 
 // ===== ELEMENTS =====
@@ -31,6 +41,7 @@ const promptEl = document.getElementById("prompt");
 const mlForm   = document.getElementById("ml-form");
 const mlEmail  = document.getElementById("ml-email");
 const mlIframe = document.getElementById("ml_iframe");
+if (mlForm) mlForm.setAttribute("action", ML_FORMS[LIST]);
 
 // ===== PLATFORM DETECTION =====
 const UA = navigator.userAgent || "";
@@ -541,8 +552,26 @@ function ensureIOSChromeCE(){
 }
 
 // ===== TERMINAL =====
-const STATIC_TEXT = "REGISTRATION TERMINAL //";
-const TYPED_TEXT  = " FOR GLITCH REPORT ENTER EMAIL + PRESS ENTER";
+const STATIC_TEXT = LIST === "batch" ? "BATCH ALERT REGISTRATION //" : "GLITCH REPORT REGISTRATION //";
+const TYPED_TEXT  = " ENTER EMAIL + PRESS ENTER";
+
+// Signed in to a REF account → their email is already typed in (they can
+// still change it). Only fills an empty prompt, once it has appeared.
+let promptReady = false, accountEmail = "";
+function prefillEmail(){
+  const email = accountEmail;
+  if (!promptReady || !email || submittedUI || !inputEl || (inputEl.value || "").trim()) return;
+  inputEl.value = email;
+  try { inputEl.setSelectionRange(email.length, email.length); } catch(_) {}
+  if (ceEl) { ceEl.textContent = email; ceEl._paint && ceEl._paint(); }
+  if (!isAndroid) renderMirror();
+}
+import("./account.js?v=5").then(() => {
+  window.refAccount && window.refAccount.onChange((user) => {
+    accountEmail = (user && user.email) || "";
+    prefillEmail();
+  });
+}).catch(() => {});
 
 function startTerminalSequence(){
   if (staticEl) staticEl.textContent = STATIC_TEXT;
@@ -557,6 +586,8 @@ function startTerminalSequence(){
       if (!isTouch) { inputEl && inputEl.focus(); }
       if (isTouch) enableMobileIME();
       if (!isAndroid) renderMirror();
+      promptReady = true;
+      prefillEmail();
     });
   }, 300);
 }

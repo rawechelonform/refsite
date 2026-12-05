@@ -48,14 +48,14 @@
         `<span class="pb-long">PRE-ORDERS FOR BATCH ${batch} OPEN ${range("long")}.</span>` +
         `<span class="pb-short">PRE-ORDERS OPEN ${range("short")}.</span>` +   // "FEB 1 – 15, 2027"
       "</span>" +
-      `<span class="preorder-bar-label"><a href="glitchreport.html">NOTIFY ME</a>.</span>`;
+      `<span class="preorder-bar-label"><a href="glitchreport.html?list=batch">NOTIFY ME</a>.</span>`;
   } else if (phase === "after") {
     // "001" → "002" (keeps the zeros)
     const next = String((parseInt(batch, 10) || 0) + 1).padStart(batch.length, "0");
     bar.classList.add("is-closed");
     bar.innerHTML =
       `<span class="preorder-bar-label">BATCH ${batch} — CLOSED.</span>` +
-      `<span class="preorder-bar-label"><a href="glitchreport.html">NOTIFY ME</a> OF BATCH ${next}.</span>`;
+      `<span class="preorder-bar-label"><a href="glitchreport.html?list=batch">NOTIFY ME</a> OF BATCH ${next}.</span>`;
   } else {
     bar.setAttribute("role", "timer");
     bar.innerHTML =

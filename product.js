@@ -313,7 +313,7 @@
       }
       btn.textContent = "NOTIFY ME";
       btn.classList.add("is-notify");
-      btn.addEventListener("click", () => { location.href = "glitchreport.html"; });
+      btn.addEventListener("click", () => { location.href = "glitchreport.html?list=batch"; });
       return;
     }
 
