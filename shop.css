@@ -178,10 +178,8 @@ html:not(.hall-ready) .shop { visibility: hidden; }
   color: var(--muted);
 }
 
-.meta-price.is-sold-out {
-  font-weight: normal;
-  color: #777;
-}
+/* " - SOLD OUT" after the title (shop.js) */
+.meta-sold-out { white-space: nowrap; }
 
 /* the [ ] around the colour — plainer font than OCR-A */
 .shop-font .item .meta-bracket {

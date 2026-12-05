@@ -288,19 +288,19 @@
     }
   }
 
-  // Private preview → act as if pre-orders are open, in this browser tab only.
-  // Add ?preview=open to a shop/product page address; ?preview=off ends it
-  // (closing the tab ends it too). Visitors never see it.
+  // Private preview, in this browser tab only. Visitors never see it.
+  //   ?preview=open   → act as if pre-orders are open
+  //   ?preview=closed → act as if the batch has closed
+  //   ?preview=off    → back to normal (closing the tab ends it too)
   const PREVIEW_KEY = "ref_preview";
   try {
     const p = new URLSearchParams(location.search).get("preview");
-    if (p === "open" || p === "off") sessionStorage.setItem(PREVIEW_KEY, p);
+    if (p === "open" || p === "closed" || p === "off") sessionStorage.setItem(PREVIEW_KEY, p);
   } catch {}
-  function previewOpen() {
-    let v = null;
-    try { v = sessionStorage.getItem(PREVIEW_KEY); } catch {}
-    return v === "open";
+  function previewMode() {
+    try { return sessionStorage.getItem(PREVIEW_KEY); } catch { return null; }
   }
+  const previewOpen = () => previewMode() === "open";
 
   // "before" | "during" | "after" the allocation window (shop-settings.js),
   // or "always" when no dates are set. Preview counts as "during".
@@ -310,6 +310,7 @@
     const opens = new Date(a.opens), closes = new Date(a.closes);
     if (isNaN(opens) || isNaN(closes)) return "always";
     const now = Date.now();
+    if (previewMode() === "closed") return "after";
     if (previewOpen() && now < closes) return "during";
     return now < opens ? "before" : now < closes ? "during" : "after";
   }
@@ -359,8 +360,14 @@
     return ph === "during" || ph === "always";
   }
 
+  // Product pages can be looked at once a batch has opened — also after it
+  // closes (view only, no buying). Before opening they stay closed.
+  function pagesOpen() {
+    return orderingPhase() !== "before";
+  }
+
   window.REFProducts = {
-    renderPrice, orderingOpen, orderingPhase, previewOpen,
+    renderPrice, orderingOpen, orderingPhase, previewOpen, pagesOpen,
     timeLeft, pad2, runCountdown, randomDigits,
     loadProducts, imagePath, photoPair, cartImageFile, findImages,
     loadSizeCharts, SIZE_ORDER, normSize, availableSizes, loadStock, remainingFor

@@ -3,7 +3,8 @@
 //   - pick a size on the page, then ADD puts it in the bag (the page's own
 //     ADD TO BAG logic, so sold-out / sales caps still apply)
 //   - no size picked → the page scrolls to the sizes and says so
-//   - before pre-orders open it says COMING SOON (and SOLD OUT when sold out)
+//   - before pre-orders open it says COMING SOON (and SOLD OUT when sold out);
+//     after the batch closes, NOTIFY ME
 // The page's own ADD TO BAG button + price are hidden on phones (product.css).
 // Desktop is unchanged. Look: product.css (.buybar).
 
@@ -34,7 +35,9 @@
     barPrice.innerHTML = priceEl.innerHTML;
     const off = buy.disabled;
     barAdd.disabled = off;
-    barAdd.textContent = off ? (buy.textContent || "").trim() : "ADD";
+    // disabled (COMING SOON / SOLD OUT) or NOTIFY ME → same words as the page
+    const own = off || buy.classList.contains("is-notify");
+    barAdd.textContent = own ? (buy.textContent || "").trim() : "ADD";
     bar.classList.toggle("is-off", off);
     bar.hidden = !t || t === "Loading…" || t === "PRODUCT NOT FOUND";
   }
@@ -45,6 +48,7 @@
 
   barAdd.addEventListener("click", () => {
     if (barAdd.disabled) return;
+    if (buy.classList.contains("is-notify")) { buy.click(); return; } // → Glitch Report
     if (errorEl) errorEl.textContent = "";
     buy.click();                                   // adds the size picked on the page
     const err = errorEl ? errorEl.textContent.trim() : "";

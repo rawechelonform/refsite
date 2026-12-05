@@ -70,9 +70,9 @@
     });
     card.addEventListener("contextmenu", (e) => e.preventDefault());
 
-    // Whole card opens product.html?id=101 (click, or Enter / Space) — only
-    // while pre-orders are open (product pages are closed otherwise)
-    if (window.REFProducts.orderingOpen()) {
+    // Whole card opens product.html?id=101 (click, or Enter / Space) — once
+    // the batch has opened (also after it closes: view only). Not before.
+    if (window.REFProducts.pagesOpen()) {
       const open = () => { window.location.href = "product.html?id=" + encodeURIComponent(id); };
       card.addEventListener("click", open);
       card.tabIndex = 0;
@@ -88,13 +88,24 @@
     const cards = rows.map(makeItem);
     grid.append(...cards);
 
+    // "Girl Monday Long Sleeve [White] - SOLD OUT" (the price stays)
+    const soldOut = (card) => {
+      const tag = document.createElement("span");
+      tag.className = "meta-sold-out";
+      tag.textContent = " - SOLD OUT";
+      card.querySelector(".meta-name").append(tag);
+    };
+
+    // Batch closed → every item shows "sold out"
+    if (window.REFProducts.orderingPhase() === "after") {
+      cards.forEach(soldOut);
+      return;
+    }
+
     // Sales cap: swap the price for "sold out" once an item hits Max Items
     window.REFProducts.loadStock().then((stock) => {
       rows.forEach((row, i) => {
-        if (window.REFProducts.remainingFor(stock, row) > 0) return;
-        const price = cards[i].querySelector(".meta-price");
-        price.textContent = "sold out";
-        price.classList.add("is-sold-out");
+        if (window.REFProducts.remainingFor(stock, row) <= 0) soldOut(cards[i]);
       });
     });
   }

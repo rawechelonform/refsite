@@ -246,6 +246,8 @@
   // an item count together toward what's left (sales cap). Returns "" when
   // added, or a short message saying why it couldn't be.
   function addItem(row, size, remaining = Infinity) {
+    const closed = closedMessage();
+    if (closed) return closed;
     const items = readCart();
     const priceId = row["StripePriceId"] || "";
     const inBag = totalQty(items.filter((it) => it.priceId === priceId));
@@ -289,11 +291,27 @@
     render();
   }
 
+  // Outside the pre-order window (shop-settings.js) → why buying is off,
+  // or "" while it's open. Pages without the shop settings say "".
+  function closedMessage() {
+    const P = window.REFProducts;
+    if (!P || P.orderingOpen()) return "";
+    return P.orderingPhase() === "after"
+      ? "pre-orders for this batch are closed."
+      : "pre-orders haven't opened yet.";
+  }
+
   /* ---------- checkout (GET navigation) ---------- */
 
   async function handleCheckoutClick() {
     const items = readCart();
     if (!items.length) return;
+
+    const closed = closedMessage();
+    if (closed) {
+      alert(`sorry — ${closed}`);
+      return;
+    }
 
     if (items.some((it) => !it.priceId)) {
       alert("one or more items are missing a stripe price id.");
@@ -357,6 +375,14 @@
     alert(`sorry — ${list} is sold out or doesn't have enough left. please update your bag.`);
   }
 
+  // Checkout refused because the batch has closed (?closed=1, payments backend)
+  function handleClosedReturn() {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has("closed")) return;
+    dropParam("closed");
+    alert("sorry — pre-orders for this batch are closed.");
+  }
+
   // Checkout bounced back with ?checkout_error=1 → short friendly note
   function handleCheckoutErrorReturn() {
     const params = new URLSearchParams(window.location.search);
@@ -391,6 +417,7 @@
   function init() {
     handleSoldOutReturn();
     handleCheckoutErrorReturn();
+    handleClosedReturn();
     refreshFromCatalog();
     // BAG button in menubar — event delegation
     document.addEventListener("click", (e) => {

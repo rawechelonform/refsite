@@ -36,6 +36,16 @@
 }
 .preorder-bar-clock b { font-weight: normal; font-variant-numeric: tabular-nums; }
 
+/* After the batch closes: "BATCH 001 — CLOSED. NOTIFY ME OF BATCH 002." */
+.preorder-bar.is-closed { gap: .9em; }
+.preorder-bar a {
+  pointer-events: auto; /* the bar itself lets clicks through; the link doesn't */
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.preorder-bar a:hover { opacity: .75; }
+
 @media (max-width: 600px) {
   .preorder-bar { gap: 8px; padding: 5px 8px; }
   .preorder-bar-label,

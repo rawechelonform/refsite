@@ -1,27 +1,45 @@
-// preorder-bar.js — thin "PRE-ORDER CLOSES IN 60 DAYS [HH:MM:SS]" bar that
-// stays under the menubar on the Common Hall + product pages, only while
-// pre-orders are open (dates in shop-settings.js → allocation; ?preview=open
-// shows it early in your own browser). Look: preorder-bar.css.
+// preorder-bar.js — thin bar under the menubar (dates in shop-settings.js →
+// allocation; ?preview=open shows the open bar early in your own browser).
+//   While pre-orders are open: "PRE-ORDER CLOSES IN 60 DAYS [HH:MM:SS]" on
+//     the Common Hall + product pages.
+//   After they close: "BATCH 001 — CLOSED. NOTIFY ME OF BATCH 002." on the
+//     Common Hall + product pages ("NOTIFY ME" → the Glitch Report sign-up).
+// Look: preorder-bar.css.
 
 (function () {
   const P = window.REFProducts;
   const a = (window.REFShopSettings || {}).allocation;
-  if (!P || !a || P.orderingPhase() !== "during") return;
+  if (!P || !a) return;
   const closes = new Date(a.closes);
   if (isNaN(closes)) return;
 
-  const bar = document.createElement("div");
-  bar.className = "preorder-bar";
-  bar.setAttribute("role", "timer");
-  bar.innerHTML =
-    '<span class="preorder-bar-label">PRE-ORDER CLOSES IN</span>' +
-    '<span class="preorder-bar-clock"><span class="pb-days"></span> <span class="pb-unit"></span> [<b></b>]</span>';
   // Common Hall: the bar starts just under the "COMMON HALL" title, scrolls
   // up with the page, then sticks under the menubar. It lives in a
   // zero-height "anchor" so the title and shirts don't move at all.
   // Other pages (product): pinned under the menubar the whole time.
   const hallTitle = document.querySelector(".coming-soon");
   const hallText = hallTitle && hallTitle.querySelector("span");
+
+  const phase = P.orderingPhase();
+  const closed = phase === "after";
+  if (phase !== "during" && !closed) return;
+
+  const bar = document.createElement("div");
+  bar.className = "preorder-bar";
+  if (closed) {
+    // "001" → "002" (keeps the zeros)
+    const batch = String(a.batch || "");
+    const next = String((parseInt(batch, 10) || 0) + 1).padStart(batch.length, "0");
+    bar.classList.add("is-closed");
+    bar.innerHTML =
+      `<span class="preorder-bar-label">BATCH ${batch} — CLOSED.</span>` +
+      `<span class="preorder-bar-label"><a href="glitchreport.html">NOTIFY ME</a> OF BATCH ${next}.</span>`;
+  } else {
+    bar.setAttribute("role", "timer");
+    bar.innerHTML =
+      '<span class="preorder-bar-label">PRE-ORDER CLOSES IN</span>' +
+      '<span class="preorder-bar-clock"><span class="pb-days"></span> <span class="pb-unit"></span> [<b></b>]</span>';
+  }
   let anchor = null;
   if (hallTitle) {
     anchor = document.createElement("div");
@@ -89,6 +107,8 @@
     spacer.style.height = (bar.offsetHeight + MENU_GAP) + "px";
     slot.after(spacer);
   }
+
+  if (closed) return; // no clock
 
   // "60 DAYS [HH:MM:SS]", with the shared load-in scramble (products-data.js)
   P.runCountdown(4, (locked) => {

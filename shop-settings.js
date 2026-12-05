@@ -14,8 +14,16 @@
 //   The dates still control everything else (COMING SOON, product pages, and
 //   the "TIME UNTIL PRE-ORDER CLOSES" bar).
 //
+// After closes: product pages stay viewable but buying is off, and the
+//   Common Hall + product pages show "BATCH 001 — CLOSED. NOTIFY ME OF
+//   BATCH 002." at the top.
+//   The payments backend also refuses checkout after the close date — for a
+//   new batch, update PREORDER_CLOSES there too (ref-payments-backend,
+//   api/payments.js, or the PREORDER_CLOSES setting in Vercel).
+//
 // PREVIEW: add ?preview=open to any shop/product page address to see the
-//   site as if pre-orders were open — only in your browser, until you close
+//   site as if pre-orders were open (or ?preview=closed: as if the batch
+//   had closed) — only in your browser, until you close
 //   the tab (or add ?preview=off). Visitors are not affected.
 
 window.REFShopSettings = {

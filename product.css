@@ -227,6 +227,22 @@ body {
   pointer-events: none;
 }
 
+/* batch closed (product.js): every size greyed out, like a disabled one */
+.batch-closed .product-size-pill {
+  color: #666;
+  opacity: 0.75;
+  cursor: default;
+  pointer-events: none;
+}
+/* "GIRL MONDAY - SOLD OUT": the SOLD OUT part in the button's font */
+.product-sold-out {
+  white-space: nowrap;
+  font-family: "ocr-a-std", "OCR A Std", "OCR A", monospace;
+  font-size: 13px;        /* same as the NOTIFY ME button */
+  font-weight: 400;
+  letter-spacing: 0.1em;
+}
+
 /* [guide] — sits on the size row, pushed flush right */
 .size-guide-link {
   margin-left: auto;
@@ -440,7 +456,7 @@ body {
   background: transparent;
   color: #fff;
   font-family: 'FS TI-92 ENO C', monospace;
-  font-size: 11px;
+  font-size: 8px;         /* this font draws big — 8px ≈ the size of the text below */
   letter-spacing: 0.14em;
   text-transform: none;   /* keep "details." lowercase */
   cursor: pointer;

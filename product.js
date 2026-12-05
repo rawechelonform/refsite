@@ -260,7 +260,7 @@
       b.classList.add("is-disabled");
     });
     const btn = document.querySelector(".buy-button");
-    if (btn && !btn.classList.contains("is-coming-soon")) {
+    if (btn && !btn.classList.contains("is-coming-soon") && !btn.classList.contains("is-notify")) {
       btn.disabled = true;
       btn.textContent = "SOLD OUT";
       btn.classList.add("is-sold-out");
@@ -271,7 +271,24 @@
     const btn = document.querySelector(".buy-button");
     if (!btn || !product) return;
 
-    // Outside the allocation window (shop-settings.js) → COMING SOON, can't add
+    // Batch closed → "TITLE - SOLD OUT", sizes greyed out (product.css,
+    // .batch-closed), and the button becomes NOTIFY ME → Glitch Report sign-up
+    if (window.REFProducts.orderingPhase() === "after") {
+      document.documentElement.classList.add("batch-closed");
+      const titleEl = document.getElementById("prodTitle");
+      if (titleEl) {
+        const tag = document.createElement("span");
+        tag.className = "product-sold-out";
+        tag.textContent = " - SOLD OUT";
+        titleEl.append(tag);
+      }
+      btn.textContent = "NOTIFY ME";
+      btn.classList.add("is-notify");
+      btn.addEventListener("click", () => { location.href = "glitchreport.html"; });
+      return;
+    }
+
+    // Before the batch opens → COMING SOON, can't add
     if (!window.REFProducts.orderingOpen()) {
       btn.disabled = true;
       btn.textContent = "COMING SOON";
@@ -459,8 +476,9 @@
   // ----- Init -----
 
   function init() {
-    // Product pages are closed outside the allocation window → back to the hall
-    if (!window.REFProducts.orderingOpen()) {
+    // Product pages are closed until the batch opens → back to the hall
+    // (after it closes they stay viewable, with buying off)
+    if (!window.REFProducts.pagesOpen()) {
       location.replace("shop.html");
       return;
     }
