@@ -244,10 +244,13 @@ body {
   pointer-events: none;
 }
 
-/* overlay button covers whole frame so clicking anywhere plays */
+/* overlay button covers whole frame so clicking anywhere plays; the play
+   sign sits in the middle */
 .video-overlay-play {
   position: absolute;
   inset: 0;
+  display: grid;
+  place-items: center;
   background: transparent;
   border: none;
   padding: 0;
@@ -256,26 +259,52 @@ body {
   z-index: 2;
 }
 
-/* svg triangle outline, positioned in top-right */
-.video-play-icon {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 26px;
-  height: 26px;
+/* --- the play sign: a hollow glitched-TV triangle — softly glowing outline,
+   slices torn sideways now and then, a thin colour fringe, random blinks
+   and bright flashes (the pattern + filter are in sadgirls.html; the script
+   there draws and moves them) --- */
+.sg-play {
+  --play: clamp(76px, 8vw, 120px);    /* size of the play sign */
+  position: relative;
   display: block;
+  width: var(--play);
+  height: calc(var(--play) * 32 / 28);
 }
+.video-play-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 6px rgba(0,0,0,.45)); /* reads on light frames too */
+}
+.video-play-icon polygon {
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;   /* line widths in px, any size */
+}
+/* the glowing, torn, smeared outline (filter #sgStatic in sadgirls.html) */
+.sg-play-glitch { filter: url(#sgStatic); }
+.sg-play-main { fill: none; stroke: #fff; stroke-width: 3.5; }
 
 .video-overlay-play:focus-visible {
   outline: 1px dashed rgba(255,255,255,0.7);
   outline-offset: 3px;
 }
 
-.video-overlay-play:hover .video-play-icon polygon {
-  stroke: rgba(255,255,255,1);
-  transform: scale(1.04);
-  transform-origin: center;
+/* hover (mouse only): the triangle glows and stays lit while the pointer is on it */
+@media (hover: hover) {
+  .video-overlay-play:hover .video-play-icon {
+    filter: drop-shadow(0 0 2px rgba(255,255,255,.9)) drop-shadow(0 0 10px rgba(255,255,255,.7))
+            drop-shadow(0 0 6px rgba(0,0,0,.45));
+  }
+  .video-overlay-play:hover .sg-play-main { stroke-width: 4.5; }
 }
+
+/* the flash: the whole triangle lights up bright for a split second */
+.sg-play.is-flash .video-play-icon {
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 12px rgba(255,255,255,.85))
+          drop-shadow(0 0 6px rgba(0,0,0,.45));
+}
+.sg-play.is-flash .sg-play-main { stroke-width: 5; }
 
 /* hide overlay while video is playing */
 .video-overlay-play.is-hidden {
@@ -293,7 +322,7 @@ body {
   100% { opacity: 1;   transform: translate(0,0); }
 }
 
-/* only the triangle icon flickers, not the whole overlay */
+/* only the play sign flickers, not the whole overlay */
 .video-overlay-play.glitch-once .video-play-icon {
   animation: sg_play_glitch 140ms steps(2, end);
 }
@@ -400,10 +429,8 @@ body {
     border: none;
   }
 
-  .video-play-icon {
-    top: 10px;
-    right: 10px;
-  }
+  .sg-play { --play: clamp(36px, 12vw, 60px); } /* smaller play sign on phones */
+
 }
 
 /* Sad Girls (mobile portrait): make the menubar full-bleed */
@@ -436,8 +463,5 @@ body {
   .thumb img { height: calc(50 * var(--k)); }
   .sg-video { margin-top: calc(72 * var(--k)); }
   .video-frame { width: min(80vw, calc(1100 * var(--k))); }
-  .video-play-icon {
-    top: calc(16 * var(--k)); right: calc(16 * var(--k));
-    width: calc(26 * var(--k)); height: calc(26 * var(--k));
-  }
+  .sg-play { --play: calc(120 * var(--k)); }
 }

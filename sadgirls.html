@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="https://use.typekit.net/lcf2pet.css">
 
   <!-- Page CSS first -->
-  <link rel="stylesheet" href="sadgirls.css?v=sg-big2" />
+  <link rel="stylesheet" href="sadgirls.css?v=sg-play20" />
 
   <!-- Shared menubar CSS (cache-busted) -->
   <link rel="stylesheet" href="menubar.css?v=mb17">
@@ -54,17 +54,57 @@
     <section class="sg-video is-pending" aria-label="Sad Girls video">
       <div class="video-wrap">
         <div class="video-frame">
-          <!-- Minimal outlined triangle play button (top-right).
-               Button covers the whole frame so clicking anywhere plays. -->
+          <!-- Play sign in the middle: a hollow, softly glowing triangle that
+               glitches like a bad TV — slices torn sideways now and then,
+               blinking and flashing bright (look: sadgirls.css → .sg-play; the motion
+               is the script at the bottom). The button covers the whole
+               frame, so clicking anywhere plays. -->
           <button class="video-overlay-play" id="sgPlayBtn" type="button" aria-label="Play video">
-            <svg class="video-play-icon" viewBox="0 0 48 48" aria-hidden="true">
-              <polygon
-                points="18,12 34,24 18,36"
-                fill="none"
-                stroke="rgba(255,255,255,0.85)"
-                stroke-width="2.2"
-                stroke-linejoin="round" />
-            </svg>
+            <span class="sg-play" aria-hidden="true">
+              <svg class="video-play-icon" viewBox="12 8 28 32">
+                <defs>
+                  <!-- glitched-TV triangle: a clean line with a slight soft glow;
+                       now and then a slice or two tears sideways; thin colour
+                       fringe on its edges -->
+                  <filter id="sgStatic" x="-60%" y="-30%" width="220%" height="160%" color-interpolation-filters="sRGB">
+                    <!-- tear: a few thin slices jump sideways; everything else stays put
+                         (each slice moves as one piece, so no wobble) -->
+                    <feTurbulence id="sgWarp" type="fractalNoise" baseFrequency="0.0001 0.5" numOctaves="1" seed="3" result="warpRaw" />
+                    <feComponentTransfer in="warpRaw" result="warpPick">
+                      <feFuncR type="linear" slope="3" intercept="-1" />
+                    </feComponentTransfer>
+                    <feComponentTransfer in="warpPick" result="warpPick">
+                      <feFuncR type="discrete" tableValues="0 .5 .5 .5 .5 .5 .5 .5 .5 .5 .5 1" />
+                    </feComponentTransfer>
+                    <feColorMatrix in="warpPick" type="matrix" result="warp"
+                      values="1 0 0 0 0  0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 1" />
+                    <feDisplacementMap id="sgTear" in="SourceGraphic" in2="warp" scale="0.8" xChannelSelector="R" yChannelSelector="G" result="torn" />
+                    <!-- a little softness: faint glow + a faint even sideways smear
+                         (even everywhere, so the line stays straight, not squiggly) -->
+                    <feGaussianBlur in="torn" stdDeviation=".3" result="glow" />
+                    <feGaussianBlur in="torn" stdDeviation="0.6 0" result="smearRaw" />
+                    <feComponentTransfer in="smearRaw" result="smear"><feFuncA type="linear" slope=".6" /></feComponentTransfer>
+                    <feMerge result="core">
+                      <feMergeNode in="smear" /><feMergeNode in="glow" /><feMergeNode in="torn" />
+                    </feMerge>
+                    <!-- colour fringe: the red part a hair left, blue-green a hair right -->
+                    <feColorMatrix in="core" type="matrix" result="red"
+                      values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" />
+                    <feOffset in="red" dx="-.14" result="redL" />
+                    <feColorMatrix in="core" type="matrix" result="cyan"
+                      values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" />
+                    <feOffset in="cyan" dx=".14" result="cyanR" />
+                    <feBlend in="redL" in2="cyanR" mode="screen" result="split" />
+                    <!-- mostly white: the fringe only peeks out at the edges -->
+                    <feComponentTransfer in="core" result="coreSoft"><feFuncA type="linear" slope=".75" /></feComponentTransfer>
+                    <feMerge><feMergeNode in="split" /><feMergeNode in="coreSoft" /></feMerge>
+                  </filter>
+                </defs>
+                <g class="sg-play-glitch">
+                  <polygon class="sg-play-main" points="18,12 34,24 18,36" />
+                </g>
+              </svg>
+            </span>
           </button>
 
           <!-- YouTube iframe (controls ON, JS API enabled, hidden until play) -->
@@ -150,6 +190,66 @@
       const btn    = document.getElementById('sgPlayBtn');
       const iframe = document.getElementById('sgVideo');
       if (!btn || !iframe) return;
+
+      // The play sign's glitch, only while the thumbnail is showing:
+      //  - bands tear sideways (big rips now and then, where part of the
+      //    triangle slips out of line)
+      //  - the whole sign blinks out at random moments
+      const warp  = document.getElementById('sgWarp');
+      const tear  = document.getElementById('sgTear');
+      const sign  = btn.querySelector('.sg-play');
+      if (warp && tear && sign) {
+        let blinkUntil = 0, glitchUntil = 0, swapAt = 0;
+        let nextGlitch = performance.now() + 800;
+        const newSlices = () => warp.setAttribute('seed', String(Math.floor(Math.random() * 1000)));
+        setInterval(() => {
+          if (btn.classList.contains('is-hidden') || document.hidden) return;
+          const t = performance.now();
+
+          // tearing comes in separate moments: the line sits still for
+          // ~0.8–3 s, then a slice or two slips (and holds ~0.15–0.45 s);
+          // about 1 in 6 is a big rip. Sometimes it shifts once mid-glitch.
+          if (t >= nextGlitch) {
+            newSlices();
+            tear.setAttribute('scale', String(Math.random() < 0.17 ? 4 + Math.random() * 3 : 1.6 + Math.random() * 1.6));
+            glitchUntil = t + 150 + Math.random() * 300;
+            swapAt = Math.random() < 0.35 ? t + (glitchUntil - t) / 2 : 0;
+            nextGlitch = glitchUntil + 800 + Math.random() * 2200;
+          } else if (swapAt && t >= swapAt) {
+            swapAt = 0;
+            newSlices();
+          } else if (t >= glitchUntil) {
+            tear.setAttribute('scale', '0');
+          }
+
+          // random blink: dips out for a moment, sometimes twice
+          if (t < blinkUntil) return;
+          sign.style.opacity = '';
+          if (Math.random() < 0.008) {
+            sign.style.opacity = String(0.08 + Math.random() * 0.25);
+            blinkUntil = t + 50 + Math.random() * 110;
+            if (Math.random() < 0.35) setTimeout(() => {                     // a second flick
+              sign.style.opacity = '0.15';
+              setTimeout(() => { sign.style.opacity = ''; }, 60);
+            }, 230);
+          }
+        }, 40);
+
+        // every few seconds the whole triangle flashes bright (sometimes a
+        // quick double strobe) — look: sadgirls.css → .sg-play.is-flash
+        const flash = (ms) => {
+          sign.classList.add('is-flash');
+          setTimeout(() => sign.classList.remove('is-flash'), ms);
+        };
+        const nextFlash = () => setTimeout(() => {
+          if (!btn.classList.contains('is-hidden') && !document.hidden) {
+            flash(70 + Math.random() * 60);
+            if (Math.random() < 0.4) setTimeout(() => flash(50), 160);
+          }
+          nextFlash();
+        }, 2500 + Math.random() * 4000);
+        nextFlash();
+      }
 
       // Click anywhere on thumbnail → play
       btn.addEventListener('click', () => {

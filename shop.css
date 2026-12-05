@@ -155,12 +155,12 @@ html:not(.hall-ready) .shop { visibility: hidden; }
   min-width: 0;
   scroll-snap-align: start;
 }
-/* the first shirt's "you can swipe" nudge (shop.js): slides a third of the
-   way to the other photo and back, twice */
-.item-media.is-tease > img { animation: item-tease 1s ease-in-out 2; }
+/* the first shirt's "you can swipe" nudge (shop.js): drifts a fifth of the
+   way to the other photo, pauses, and eases back — once, slowly */
+.item-media.is-tease > img { animation: item-tease 2.2s cubic-bezier(.45, 0, .25, 1) 1; }
 @keyframes item-tease {
   0%, 100% { transform: translateX(0); }
-  45%      { transform: translateX(-32%); }
+  40%, 55% { transform: translateX(-20%); }
 }
 .item-media.is-swipe .item-hover {
   position: static;

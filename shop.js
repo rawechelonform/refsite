@@ -126,7 +126,7 @@
         setTimeout(() => {
           if (touched) return;
           media.classList.add("is-tease");
-          setTimeout(() => media.classList.remove("is-tease"), 2000);
+          setTimeout(() => media.classList.remove("is-tease"), 2400);
         }, 600);
       };
       run();

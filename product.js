@@ -57,6 +57,25 @@
       img.addEventListener("error", () => img.remove(), { once: true });
       stack.appendChild(img);
     });
+    teaseSwipe(stack);
+  }
+
+  // Phones (photos swipe sideways): once the first photo has loaded, the
+  // photos drift a little toward the next one and back, so people know they
+  // can swipe. Once per page; skipped if they touch the photos first.
+  // Look: product.css (.is-tease)
+  function teaseSwipe(stack) {
+    if (!window.matchMedia("(max-width: 800px)").matches || stack.children.length < 2) return;
+    let touched = false;
+    stack.addEventListener("touchstart", () => { touched = true; stack.classList.remove("is-tease"); }, { passive: true, once: true });
+    const go = () => setTimeout(() => {
+      if (touched || stack.scrollLeft > 5) return;
+      stack.classList.add("is-tease");
+      setTimeout(() => stack.classList.remove("is-tease"), 2400);
+    }, 900);
+    const first = stack.querySelector("img");
+    if (first.complete) go();
+    else first.addEventListener("load", go, { once: true });
   }
 
   // COLOR row – one chip per variant in StyleCode group

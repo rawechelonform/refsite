@@ -537,6 +537,15 @@ html.product-fit .page { min-height: 0; }
 
   /* first photo a little higher */
   .page { padding-top: 8px; gap: 12px; }
+
+  /* "you can swipe" nudge (product.js): the photos drift a fifth of the way
+     to the next one, pause, and ease back — once, slowly (same as the
+     Common Hall) */
+  .product-main.is-tease img { animation: photo-tease 2.2s cubic-bezier(.45, 0, .25, 1) 1; }
+}
+@keyframes photo-tease {
+  0%, 100% { transform: translateX(0); }
+  40%, 55% { transform: translateX(-20%); }
 }
 
 /* Phones: same room photo + zoom as the Common Hall (phones ignore
