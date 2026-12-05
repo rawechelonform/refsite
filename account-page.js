@@ -126,7 +126,7 @@ function renderOrders(orders) {
         const a = document.createElement("a");
         a.className = "account-order-thumb";
         a.href = "product.html?id=" + encodeURIComponent(id);
-        // flips to the back (photo 2) on hover, like the common hall
+        // back photo first; hover shows the front, like the common hall
         const [img, back] = window.REFProducts.photoPair(id, it.name, "account-order-back");
         img.addEventListener("error", () => a.remove(), { once: true });
         a.append(img, back);
@@ -208,7 +208,7 @@ async function renderFavorites(ids) {
     const card = document.createElement("article");
     card.className = "account-fav";
 
-    // photo — flips to the back (photo 2) on hover, like the common hall
+    // photo — back first; hover shows the front, like the common hall
     const media = document.createElement("a");
     media.className = "account-fav-media";
     media.href = href;

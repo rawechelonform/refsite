@@ -128,7 +128,7 @@ html:not(.hall-ready) .shop { visibility: hidden; }
   opacity: 1;
 }
 
-/* Hover swap: 2nd photo sits on top of the 1st, hidden until hover */
+/* Hover swap: the front photo sits on top of the back, hidden until hover */
 .item-media {
   position: relative;
 }
@@ -141,8 +141,26 @@ html:not(.hall-ready) .shop { visibility: hidden; }
   transition: opacity .12s ease; /* lower = snappier flash */
   pointer-events: none;
 }
-/* phones: press and hold a shirt → back photo (shop.js) */
-.item.is-flipped .item-hover { opacity: 1; }
+/* phones/tablets (shop.js): swipe back ↔ front */
+.item-media.is-swipe {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.item-media.is-swipe::-webkit-scrollbar { display: none; }
+.item-media.is-swipe > img {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.item-media.is-swipe .item-hover {
+  position: static;
+  opacity: 1;
+  height: auto;
+  transition: none;
+}
 .item img {
   -webkit-touch-callout: none; /* no "save image" pop-up on long press */
   -webkit-user-select: none;

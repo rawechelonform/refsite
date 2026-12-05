@@ -103,11 +103,12 @@
     return `assets/shop/products/${safe}/${safe}_${n}.${ext}`;
   }
 
-  // Front photo (_1) + back photo (_2) stacked on it, shown on hover / hold
-  // (the CSS for backClass does the swap). The back removes itself when
-  // there's no _2. Returns [front, back] — the caller decides what happens
-  // when the front is missing.
-  function photoPair(id, alt, backClass) {
+  // The back of a shirt is where the art is, so it's shown FIRST everywhere:
+  // main photo = back (_2), with the front (_1) stacked on it, shown on hover
+  // (the CSS for altClass does the swap). No _2 → the main photo falls back
+  // to _1 and there's nothing to swap to. Returns [main, alt] — the caller
+  // decides what happens when there's no photo at all (main's "error").
+  function photoPair(id, alt, altClass) {
     const make = (n) => {
       const img = document.createElement("img");
       img.src = imagePath(id, n);
@@ -115,14 +116,21 @@
       img.decoding = "async";
       return img;
     };
-    const front = make(1);
-    front.alt = alt || "";
-    const back = make(2);
-    back.className = backClass;
-    back.alt = "";
-    back.setAttribute("aria-hidden", "true");
-    back.addEventListener("error", () => back.remove(), { once: true });
-    return [front, back];
+    const main = make(2);
+    main.alt = alt || "";
+    const other = make(1);
+    other.className = altClass;
+    other.alt = "";
+    other.setAttribute("aria-hidden", "true");
+    other.addEventListener("error", () => other.remove(), { once: true });
+    main.addEventListener("error", (e) => {
+      if (main.dataset.fallback) return; // _1 missing too → the caller's handler runs
+      main.dataset.fallback = "1";
+      e.stopImmediatePropagation();      // not missing yet — try the front
+      other.remove();
+      main.src = imagePath(id, 1);
+    });
+    return [main, other];
   }
 
   // Same path, relative to assets/shop/ (what the bag/cart expects)
@@ -140,6 +148,8 @@
   }
 
   // Finds <id>_1, <id>_2, ... in order and stops at the first missing number
+  // All of a product's photos in order — the back (_2) first, then the
+  // front (_1), then _3, _4…
   async function findImages(id) {
     const found = [];
     for (let n = 1; n <= MAX_IMAGES; n++) {
@@ -147,6 +157,7 @@
       if (!(await imageExists(src))) break;
       found.push(src);
     }
+    if (found.length > 1) found.unshift(found.splice(1, 1)[0]);
     return found;
   }
 

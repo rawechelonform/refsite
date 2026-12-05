@@ -138,27 +138,37 @@
     thumbWrap.className = "cart-drawer-thumb-wrap";
 
     if (item.file) {
+      // The back (<id>_2) first, like everywhere else; hover shows the front
+      // (<id>_1, the file saved in the bag). No _2 → just the front.
+      const m = item.file.match(/^(.*_)1(\.[a-z]+)$/i);
+      const front = IMAGE_BASE + item.file;
       const img = document.createElement("img");
       img.className = "cart-drawer-thumb";
-      img.src = IMAGE_BASE + item.file;
+      img.src = m ? IMAGE_BASE + m[1] + "2" + m[2] : front;
       img.alt = item.title || "";
       img.loading = "lazy";
       img.decoding = "async";
-      img.addEventListener("error", () => img.remove(), { once: true });
       thumbWrap.appendChild(img);
 
-      // Hover: swap to the 2nd photo (products/<id>/<id>_1.webp → <id>_2.webp)
-      const m = item.file.match(/^(.*_)1(\.[a-z]+)$/i);
+      let hover = null;
       if (m) {
-        const back = document.createElement("img");
-        back.className = "cart-drawer-thumb cart-drawer-thumb-hover";
-        back.src = IMAGE_BASE + m[1] + "2" + m[2];
-        back.alt = "";
-        back.setAttribute("aria-hidden", "true");
-        back.decoding = "async";
-        back.addEventListener("error", () => back.remove(), { once: true }); // no _2 → no swap
-        thumbWrap.appendChild(back);
+        hover = document.createElement("img");
+        hover.className = "cart-drawer-thumb cart-drawer-thumb-hover";
+        hover.src = front;
+        hover.alt = "";
+        hover.setAttribute("aria-hidden", "true");
+        hover.decoding = "async";
+        hover.addEventListener("error", () => hover.remove(), { once: true });
+        thumbWrap.appendChild(hover);
       }
+      img.addEventListener("error", () => {
+        if (hover && img.src !== new URL(front, location.href).href) {
+          hover.remove(); hover = null;  // no back photo → show the front
+          img.src = front;
+        } else {
+          img.remove();
+        }
+      });
     }
 
     const main = document.createElement("div");

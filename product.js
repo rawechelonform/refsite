@@ -50,7 +50,7 @@
     files.forEach((src, idx) => {
       const img = document.createElement("img");
       img.src = src;
-      img.dataset.full = window.REFProducts.imagePath(id, idx + 1, "png"); // zoom view
+      img.dataset.full = src.replace(/\.webp$/, ".png"); // zoom view
       img.alt = (title || "Product") + " view " + (idx + 1);
       img.loading = "lazy";
       img.decoding = "async";

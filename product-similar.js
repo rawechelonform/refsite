@@ -62,7 +62,7 @@
 
       const media = document.createElement("div");
       media.className = "similar-media";
-      const [img, back] = P.photoPair(uid, lead["Title"], "similar-back"); // flips on hover, like the hall
+      const [img, back] = P.photoPair(uid, lead["Title"], "similar-back"); // back first, front on hover, like the hall
       img.addEventListener("error", () => a.remove(), { once: true });
       img.draggable = back.draggable = false;
       media.append(img, back);

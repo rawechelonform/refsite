@@ -2,10 +2,14 @@
 
 (() => {
   // Items come from the Google Sheet CSV (see products-data.js).
-  // Grid photo = assets/shop/products/<UniqueID>/<UniqueID>_1.webp
+  // Grid photo = assets/shop/products/<UniqueID>/<UniqueID>_2.webp (the back)
   // Items with no _1 photo yet are hidden automatically.
 
   const grid = document.getElementById("shopGrid");
+
+  // Phones/tablets: each photo is a little strip you can swipe — back ↔
+  // front. Desktop: hover shows the front.
+  const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 
   function makeItem(row) {
     const id = row["UniqueID"];
@@ -20,13 +24,14 @@
     card.className = "item";
     card.dataset.id = id;
 
-    // Front photo; hover swaps to the 2nd (the back, where the art usually is).
-    // No front photo → the card is removed.
-    const [img, back] = window.REFProducts.photoPair(id, title || id, "item-hover");
+    // Back photo first (where the art is); hover — or a swipe, on phones —
+    // shows the front. No photos at all → the card is removed.
+    const [img, front] = window.REFProducts.photoPair(id, title || id, "item-hover");
     img.addEventListener("error", () => card.remove(), { once: true });
     const media = document.createElement("div");
     media.className = "item-media";
-    media.append(img, back);
+    media.append(img, front);
+    if (touch) media.classList.add("is-swipe");
 
     const meta = document.createElement("div");
     meta.className = "meta";
@@ -54,21 +59,7 @@
     card.appendChild(media);
     card.appendChild(meta);
 
-    // Phones: press and hold → flip to the back photo (like hovering);
-    // let go → front again. A quick tap still opens the product page.
-    let holdTimer = null, held = false;
-    const unflip = () => { clearTimeout(holdTimer); card.classList.remove("is-flipped"); };
-    card.addEventListener("touchstart", () => {
-      held = false;
-      holdTimer = setTimeout(() => { held = true; card.classList.add("is-flipped"); }, 250);
-    }, { passive: true });
-    card.addEventListener("touchmove", unflip, { passive: true });   // scrolling, not holding
-    card.addEventListener("touchcancel", unflip);
-    card.addEventListener("touchend", (e) => {
-      if (held) e.preventDefault(); // a hold isn't a tap → don't open the page
-      unflip();
-    });
-    card.addEventListener("contextmenu", (e) => e.preventDefault());
+    card.addEventListener("contextmenu", (e) => e.preventDefault()); // no "save image" menu
 
     // Whole card opens product.html?id=101 (click, or Enter / Space) —
     // always; outside the pre-order window the page is view only
