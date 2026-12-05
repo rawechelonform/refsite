@@ -75,6 +75,8 @@
   const touchScreen = window.matchMedia("(pointer: coarse)").matches;
   const shouldClose = (e) => e.target === box || (touchScreen && !e.target.closest("a"));
   box.addEventListener("click", (e) => { if (shouldClose(e)) close(); });
+  const xBtn = box.querySelector(".hall-notice-close"); // the X box in the corner
+  if (xBtn) xBtn.addEventListener("click", close);
   box.addEventListener("touchend", (e) => {
     if (shouldClose(e)) { e.preventDefault(); close(); }
   });

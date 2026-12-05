@@ -41,6 +41,38 @@
   box-shadow: 0 0 0 4px rgba(0, 0, 0, .35), 0 20px 60px rgba(0, 0, 0, .6);
   text-align: center;
   cursor: default;
+  position: relative; /* for the X box */
+}
+
+/* X box in the top-right corner (hall-notice.js closes it) — kept faint */
+.hall-notice-close {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 1px solid rgba(255, 255, 255, .18); /* faint — there if you look for it */
+  background: transparent;
+  color: rgba(255, 255, 255, .35);
+  font-family: "ocr-a-std", "OCR A Std", "OCR A", monospace;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color .15s, border-color .15s;
+}
+.hall-notice-close:hover,
+.hall-notice-close:focus-visible {     /* brightens under the mouse */
+  border-color: rgba(255, 255, 255, .55);
+  color: #fff;
+  outline: none;
 }
 
 .hall-notice-head {
