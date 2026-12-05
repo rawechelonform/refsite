@@ -103,7 +103,8 @@
     return `assets/shop/products/${safe}/${safe}_${n}.${ext}`;
   }
 
-  // The back of a shirt is where the art is, so it's shown FIRST everywhere:
+  // The back of a shirt is where the art is, so it's shown first in the
+  // Common Hall, "You might like", the bag and the account page:
   // main photo = back (_2), with the front (_1) stacked on it, shown on hover
   // (the CSS for altClass does the swap). No _2 → the main photo falls back
   // to _1 and there's nothing to swap to. Returns [main, alt] — the caller
@@ -148,8 +149,8 @@
   }
 
   // Finds <id>_1, <id>_2, ... in order and stops at the first missing number
-  // All of a product's photos in order — the back (_2) first, then the
-  // front (_1), then _3, _4…
+  // All of a product's photos in order (_1, _2, _3…) — the product page
+  // starts on the front (_1)
   async function findImages(id) {
     const found = [];
     for (let n = 1; n <= MAX_IMAGES; n++) {
@@ -157,7 +158,6 @@
       if (!(await imageExists(src))) break;
       found.push(src);
     }
-    if (found.length > 1) found.unshift(found.splice(1, 1)[0]);
     return found;
   }
 

@@ -155,6 +155,13 @@ html:not(.hall-ready) .shop { visibility: hidden; }
   min-width: 0;
   scroll-snap-align: start;
 }
+/* the first shirt's "you can swipe" nudge (shop.js): slides a third of the
+   way to the other photo and back, twice */
+.item-media.is-tease > img { animation: item-tease 1s ease-in-out 2; }
+@keyframes item-tease {
+  0%, 100% { transform: translateX(0); }
+  45%      { transform: translateX(-32%); }
+}
 .item-media.is-swipe .item-hover {
   position: static;
   opacity: 1;

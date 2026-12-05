@@ -8,8 +8,40 @@
   const grid = document.getElementById("shopGrid");
 
   // Phones/tablets: each photo is a little strip you can swipe — back ↔
-  // front. Desktop: hover shows the front.
+  // front, round and round in either direction. Desktop: hover shows the front.
   const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+
+  // Endless swipe: [front copy] [back] [front] [back copy]. It starts on the
+  // back; when a swipe lands on a copy, it jumps (invisibly) to the real one,
+  // so you can keep going left or right forever.
+  function loopSwipe(media) {
+    const [back, front] = media.children;
+    if (!back || !front) return;
+    const copy = (el) => {
+      const c = el.cloneNode();
+      c.alt = "";
+      c.setAttribute("aria-hidden", "true");
+      return c;
+    };
+    media.prepend(copy(front));
+    media.append(copy(back));
+
+    let at = 1; // which picture is showing (1 = the back)
+    const go = (i) => { at = i; media.scrollLeft = i * media.clientWidth; };
+    new ResizeObserver(() => go(at)).observe(media); // also the first layout
+    let settle = null;
+    media.addEventListener("scroll", () => {
+      clearTimeout(settle);
+      settle = setTimeout(() => {          // once the swipe has come to rest
+        const w = media.clientWidth;
+        if (!w) return;
+        const i = Math.round(media.scrollLeft / w);
+        if (i === 0) go(2);                // front copy → the real front
+        else if (i === 3) go(1);           // back copy → the real back
+        else at = i;
+      }, 120);
+    }, { passive: true });
+  }
 
   function makeItem(row) {
     const id = row["UniqueID"];
@@ -31,7 +63,10 @@
     const media = document.createElement("div");
     media.className = "item-media";
     media.append(img, front);
-    if (touch) media.classList.add("is-swipe");
+    if (touch) {
+      media.classList.add("is-swipe");
+      loopSwipe(media);
+    }
 
     const meta = document.createElement("div");
     meta.className = "meta";
@@ -73,9 +108,36 @@
     return card;
   }
 
+  // Phones: the first shirt gives a little nudge sideways — peeking at the
+  // other photo — so people know they can swipe. Once, when it's in view
+  // (and the Distribution Notice isn't covering it). Look: shop.css (.is-tease)
+  function teaseSwipe(media) {
+    if (!media || !("IntersectionObserver" in window)) return;
+    const notice = document.getElementById("hallNotice");
+    const covered = () => notice && !notice.hidden;
+    let touched = false;
+    media.addEventListener("touchstart", () => { touched = true; media.classList.remove("is-tease"); }, { passive: true });
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      io.disconnect();
+      const run = () => {
+        if (touched) return;                        // they found it already
+        if (covered()) return setTimeout(run, 400); // wait for the notice to close
+        setTimeout(() => {
+          if (touched) return;
+          media.classList.add("is-tease");
+          setTimeout(() => media.classList.remove("is-tease"), 2000);
+        }, 600);
+      };
+      run();
+    }, { threshold: 0.6 });
+    io.observe(media);
+  }
+
   function render(rows) {
     const cards = rows.map(makeItem);
     grid.append(...cards);
+    if (touch && cards[0]) teaseSwipe(cards[0].querySelector(".item-media"));
 
     // "Girl Monday Long Sleeve [White] - SOLD OUT" (the price stays)
     const soldOut = (card) => {
