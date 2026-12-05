@@ -103,7 +103,6 @@
   function autoDrift(track) {
     const originals = [...track.children];
     if (!originals.length) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // width of one set (distance from the first item to its first copy)
     let setW = 0;
@@ -123,7 +122,7 @@
     // short lists: keep adding copies until there's always more to scroll into
     let guard = 0;
     while (setW > 0 && track.scrollWidth < setW + track.clientWidth * 1.5 && guard++ < 10) addCopies();
-    if (!(setW > 0) || reduce) return;
+    if (!(setW > 0)) return; // (drifts even with the phone's Reduce Motion on — on purpose)
 
     let pos = track.scrollLeft, segStart = pos, pausedUntil = 0, userUntil = 0, last = 0, visible = true;
     const hold = () => { userUntil = performance.now() + RESUME_MS; };

@@ -135,7 +135,22 @@
 @keyframes hall-notice-in { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hall-notice, .hall-notice-notify { animation: none; }
+  .hall-notice { animation: none; } /* "Notify me" keeps blinking — on purpose */
+}
+
+/* phones held sideways: everything a bit smaller so the whole notice fits */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hall-notice { padding: calc(var(--barh, 24px) + env(safe-area-inset-top, 0px) + 8px) 16px 8px; }
+  .hall-notice-panel { width: min(480px, 100%); padding: 12px 22px 14px; }
+  .hall-notice-head { padding-bottom: 6px; font-size: 8px; letter-spacing: .12em; }
+  .hall-notice-batch { margin: 8px 0 4px; font-size: 18px; }
+  .hall-notice-window { margin-bottom: 6px; font-size: 10px; line-height: 1.5; }
+  .hall-notice-window b { font-size: 12px; }
+  .hall-notice-body { margin-bottom: 8px; font-size: 10px; line-height: 1.4; }
+  .hall-notice-until { margin-bottom: 6px; font-size: 10px; }
+  .hall-notice-clock { font-size: 20px; gap: 3px; }
+  .hall-notice-clock .cell small { margin-top: 3px; font-size: 6px; }
+  .hall-notice-notify { margin-top: 10px; font-size: 10px; }
 }
 
 /* phones get the short dates + a line break (below) */

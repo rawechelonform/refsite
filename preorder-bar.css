@@ -36,7 +36,7 @@
 }
 .preorder-bar-clock b { font-weight: normal; font-variant-numeric: tabular-nums; }
 
-/* Before / after the batch: "PRE-ORDER FOR BATCH 001 OPENS … NOTIFY ME." and
+/* Before / after the batch: "PRE-ORDERS FOR BATCH 001 OPEN … NOTIFY ME." and
    "BATCH 001 — CLOSED. NOTIFY ME OF BATCH 002." */
 .preorder-bar.is-closed { gap: .9em; flex-wrap: wrap; row-gap: 3px; } /* small phones: second half drops to a new line */
 .preorder-bar a {
@@ -52,6 +52,14 @@
   .preorder-bar-label,
   .preorder-bar .pb-unit { font-size: 10px; letter-spacing: .1em; }
   .preorder-bar-clock { font-size: 11px; }
+}
+
+/* "PRE-ORDERS FOR BATCH 001 OPEN FEBRUARY …" — upright phones get the
+   shorter "PRE-ORDERS OPEN FEB …" */
+.preorder-bar .pb-short { display: none; }
+@media (max-width: 600px) and (orientation: portrait) {
+  .preorder-bar .pb-long { display: none; }
+  .preorder-bar .pb-short { display: inline; }
 }
 
 .preorder-bar-spacer { flex: none; width: 100%; }

@@ -3,7 +3,8 @@
 // The wording lives in shop.html (#hallNotice) — edit it there.
 //
 // Before opening: counts down to opening. Clicking the dimmed background
-//                 (or Esc) closes it to show the Common Hall; it stays
+//                 (or Esc; on phones, a tap anywhere except "Notify me")
+//                 closes it to show the Common Hall; it stays
 //                 closed for the rest of the visit (this browser tab).
 // During:         not shown — the "PRE-ORDER CLOSES IN" bar takes over
 //                 (if the page is open at the moment pre-orders open, it
@@ -69,10 +70,13 @@
     document.removeEventListener("keydown", onKey);
   }
   const onKey = (e) => { if (e.key === "Escape") close(); };
-  box.addEventListener("click", (e) => { if (e.target === box) close(); });
-  // phones: a tap on the dimmed background closes it straight away
+  // Desktop: only a click on the dimmed background closes it.
+  // Phones/tablets: a tap anywhere closes it, except on "Notify me".
+  const touchScreen = window.matchMedia("(pointer: coarse)").matches;
+  const shouldClose = (e) => e.target === box || (touchScreen && !e.target.closest("a"));
+  box.addEventListener("click", (e) => { if (shouldClose(e)) close(); });
   box.addEventListener("touchend", (e) => {
-    if (e.target === box) { e.preventDefault(); close(); }
+    if (shouldClose(e)) { e.preventDefault(); close(); }
   });
   document.addEventListener("keydown", onKey);
 })();

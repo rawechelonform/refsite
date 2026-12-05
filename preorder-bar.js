@@ -2,8 +2,9 @@
 // allocation; ?preview=open shows the open bar early in your own browser).
 //   While pre-orders are open: "PRE-ORDER CLOSES IN 60 DAYS [HH:MM:SS]" on
 //     the Common Hall + product pages.
-//   Before they open: "PRE-ORDER FOR BATCH 001 OPENS FEBRUARY 1 – 15, 2027.
-//     NOTIFY ME." on the Common Hall + product pages.
+//   Before they open: "PRE-ORDERS FOR BATCH 001 OPEN FEBRUARY 1 – 15, 2027.
+//     NOTIFY ME." on the Common Hall + product pages (upright phones:
+//     "PRE-ORDERS OPEN FEB 1 – 15, 2027. NOTIFY ME.").
 //   After they close: "BATCH 001 — CLOSED. NOTIFY ME OF BATCH 002." on the
 //     Common Hall + product pages.
 //   ("NOTIFY ME" → the Glitch Report sign-up)
@@ -34,14 +35,19 @@
     // "FEBRUARY 1 – 15, 2027" (or "JANUARY 25 – FEBRUARY 8, 2027")
     const opens = new Date(a.opens);
     const part = (d, opts) => d.toLocaleDateString("en-US", { ...opts, timeZone: "America/New_York" }).toUpperCase();
-    const [m1, d1, m2, d2, y] = [
-      part(opens, { month: "long" }), part(opens, { day: "numeric" }),
-      part(closes, { month: "long" }), part(closes, { day: "numeric" }), part(closes, { year: "numeric" }),
-    ];
-    const dates = m1 === m2 ? `${m1} ${d1} – ${d2}, ${y}` : `${m1} ${d1} – ${m2} ${d2}, ${y}`;
+    const range = (month) => {
+      const [m1, d1, m2, d2, y] = [
+        part(opens, { month }), part(opens, { day: "numeric" }),
+        part(closes, { month }), part(closes, { day: "numeric" }), part(closes, { year: "numeric" }),
+      ];
+      return m1 === m2 ? `${m1} ${d1} – ${d2}, ${y}` : `${m1} ${d1} – ${m2} ${d2}, ${y}`;
+    };
     bar.classList.add("is-closed");
     bar.innerHTML =
-      `<span class="preorder-bar-label">PRE-ORDER FOR BATCH ${batch} OPENS ${dates}.</span>` +
+      '<span class="preorder-bar-label">' +
+        `<span class="pb-long">PRE-ORDERS FOR BATCH ${batch} OPEN ${range("long")}.</span>` +
+        `<span class="pb-short">PRE-ORDERS OPEN ${range("short")}.</span>` +   // "FEB 1 – 15, 2027"
+      "</span>" +
       `<span class="preorder-bar-label"><a href="glitchreport.html">NOTIFY ME</a>.</span>`;
   } else if (phase === "after") {
     // "001" → "002" (keeps the zeros)
