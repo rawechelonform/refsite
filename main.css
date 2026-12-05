@@ -13,12 +13,6 @@
   src: url('fonts/retrobyte/RetroByte.ttf') format('truetype');
   font-display: block;
 }
-/* Keep Coral Pixels preload useful */
-@font-face {
-  font-family: "Coral Pixels";
-  src: url("fonts/coral-pixels/coralpixels-regular.woff2") format("woff2");
-  font-weight: 400; font-style: normal; font-display: swap;
-}
 
 /* ---- Reset ---- */
 * { box-sizing: border-box; }
@@ -40,7 +34,7 @@ img { max-width: 100%; display: block; }
 html, body {
   background: var(--bg);
   color: var(--fg);
-  font-family: "Pixel Warden", "Coral Pixels", system-ui, sans-serif;
+  font-family: "Pixel Warden", system-ui, sans-serif;
   line-height: 1.35;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -48,7 +42,6 @@ html, body {
 }
 
 /* keep content visible while fonts load */
-.fonts-loading body { visibility: visible; }
 
 /* Reserve space for the injected menubar (fallback if var missing) */
 .menubar-slot { display: block; height: var(--barh, 32px); }

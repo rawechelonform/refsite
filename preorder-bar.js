@@ -90,45 +90,15 @@
     slot.after(spacer);
   }
 
-  const pad = (n) => String(n).padStart(2, "0");
-
-  // Load-in scramble: numbers flicker, then lock onto the real countdown one
-  // after another, left to right (days → seconds). Same feel as the notice.
-  const SCRAMBLE_MS = 700;   // all scrambling before the first lock
-  const STAGGER_MS = 220;    // gap between each number locking in
-  const reduceMotion = window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const startAt = Date.now();
-  const lockAt = (i) => reduceMotion ? 0 : startAt + SCRAMBLE_MS + i * STAGGER_MS;
-  const scrambleEnd = lockAt(3);
-  const randomDigits = (len) => Array.from({ length: len }, () => Math.floor(Math.random() * 10)).join("");
-
-  function draw() {
-    const now = Date.now();
-    const left = Math.max(0, Math.floor((closes - now) / 1000));
-    const days = Math.floor(left / 86400);
-    const parts = [
-      Math.floor((left % 86400) / 3600),
-      Math.floor((left % 3600) / 60),
-      left % 60,
-    ].map(pad);
-    const dayTxt = String(days);
-    const d = now >= lockAt(0) ? dayTxt : randomDigits(dayTxt.length);
-    daysEl.textContent = d;                                             // "60"
-    unitEl.textContent = days === 1 ? "DAY" : "DAYS";                   // same font as the label
-    out.textContent = parts
-      .map((p, i) => (now >= lockAt(i + 1) ? p : randomDigits(2)))
-      .join(":");                                                       // [HH:MM:SS]
-    return left;
-  }
-
-  const scrambler = setInterval(() => {
-    draw();
-    if (Date.now() >= scrambleEnd) clearInterval(scrambler);
-  }, 45);
-  draw();
-  const timer = setInterval(() => {
-    if (Date.now() < scrambleEnd) return;
-    if (draw() === 0) { clearInterval(timer); location.reload(); } // window just closed
-  }, 1000);
+  // "60 DAYS [HH:MM:SS]", with the shared load-in scramble (products-data.js)
+  P.runCountdown(4, (locked) => {
+    const t = P.timeLeft(closes);
+    const days = String(t.d);
+    daysEl.textContent = locked(0) ? days : P.randomDigits(days.length);   // "60"
+    unitEl.textContent = t.d === 1 ? "DAY" : "DAYS";                       // same font as the label
+    out.textContent = [t.h, t.m, t.s]
+      .map((n, i) => (locked(i + 1) ? P.pad2(n) : P.randomDigits(2)))
+      .join(":");                                                          // [HH:MM:SS]
+    if (t.left === 0) { location.reload(); return false; }                 // window just closed
+  });
 })();

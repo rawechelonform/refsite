@@ -21,8 +21,6 @@
   font-display: block;
 }
 
-/* avoid FOUT while Coral Pixels loads */
-.fonts-loading .section-title { visibility: hidden; }
 
 /* ===== Theme tokens ===== */
 :root {

@@ -129,7 +129,7 @@ button.menu-link {
 
 /* Brand button (REF) */
 .brand-link {
-  font-family: 'Pixel Warden', 'Coral Pixels', system-ui, sans-serif !important;
+  font-family: 'Pixel Warden', system-ui, sans-serif !important;
   letter-spacing: .02em;
   font-size: 15px !important;
   padding: 0 14px !important;

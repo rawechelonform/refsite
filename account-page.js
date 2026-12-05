@@ -1,6 +1,6 @@
 // account-page.js — account.html: sign in / create account / forgot, and order history
 import "./account.js?v=5"; // same URL menubar.js loads → shared, not loaded twice
-import "./favorites.js?v=9";
+import "./favorites.js?v=10";
 
 const ORDERS_URL = "https://ref-payments-backend.vercel.app/api/orders";
 const acct = window.refAccount;
@@ -126,19 +126,9 @@ function renderOrders(orders) {
         const a = document.createElement("a");
         a.className = "account-order-thumb";
         a.href = "product.html?id=" + encodeURIComponent(id);
-        const img = document.createElement("img");
-        img.src = window.REFProducts.imagePath(id, 1);
-        img.alt = it.name;
-        img.loading = "lazy";
-        img.addEventListener("error", () => a.remove(), { once: true });
         // flips to the back (photo 2) on hover, like the common hall
-        const back = document.createElement("img");
-        back.className = "account-order-back";
-        back.src = window.REFProducts.imagePath(id, 2);
-        back.alt = "";
-        back.setAttribute("aria-hidden", "true");
-        back.loading = "lazy";
-        back.addEventListener("error", () => back.remove(), { once: true });
+        const [img, back] = window.REFProducts.photoPair(id, it.name, "account-order-back");
+        img.addEventListener("error", () => a.remove(), { once: true });
         a.append(img, back);
         li.appendChild(a);
       }
@@ -183,50 +173,9 @@ async function loadOrders() {
 let productsById = null;
 let stockCache = null;
 
-// Add one of this item, in this size, to the bag (same rules as the product page)
+// Add one of this item, in this size, to the bag (rules live in cart.js)
 function addToBag(row, size, remaining) {
-  let cart;
-  try {
-    cart = JSON.parse(localStorage.getItem("ref_cart") || "[]");
-    if (!Array.isArray(cart)) cart = [];
-  } catch { cart = []; }
-
-  const priceId = row["StripePriceId"] || "";
-  const inBag = cart.filter((it) => it.priceId === priceId)
-    .reduce((n, it) => n + (Number(it.quantity) || 1), 0);
-  if (inBag + 1 > remaining) {
-    return remaining <= 0 ? "sold out." : `only ${remaining} left — your bag already has ${inBag}.`;
-  }
-
-  const color = row["ColorDescription"] || "";
-  const existing = cart.find((it) => it.priceId === priceId && it.size === size && (it.color || "") === color);
-  if (existing) existing.quantity = (existing.quantity || 1) + 1;
-  else cart.push({
-    id: row["UniqueID"] || "",
-    priceId,
-    title: row["Title"] || "",
-    displayPrice: row["Price"] || "",
-    file: window.REFProducts.cartImageFile(row["UniqueID"]),
-    size,
-    color,
-    colorCode: "",
-    quantity: 1,
-  });
-  localStorage.setItem("ref_cart", JSON.stringify(cart));
-  if (window.refCart) {
-    if (typeof window.refCart.render === "function") window.refCart.render();
-    if (typeof window.refCart.openPanelTemporarily === "function") window.refCart.openPanelTemporarily(3000);
-  }
-  return "";
-}
-
-function availableSizes(row) {
-  const P = window.REFProducts;
-  return P.SIZE_ORDER.filter((size) => {
-    const col = Object.keys(row).find((k) => P.normSize(k) === size);
-    const v = col ? (row[col] || "").trim() : "";
-    return v && v !== "0";
-  });
+  return window.refCart ? window.refCart.add(row, size, remaining) : "";
 }
 
 async function renderFavorites(ids) {
@@ -254,7 +203,7 @@ async function renderFavorites(ids) {
     const name = [row["Title"], (row["StyleCode"] || "").replace(/_/g, " "), color ? `[${color}]` : ""]
       .filter(Boolean).join(" ");
     const remaining = window.REFProducts.remainingFor(stock, row);
-    const sizes = availableSizes(row);
+    const sizes = window.REFProducts.availableSizes(row);
 
     const card = document.createElement("article");
     card.className = "account-fav";
@@ -263,18 +212,7 @@ async function renderFavorites(ids) {
     const media = document.createElement("a");
     media.className = "account-fav-media";
     media.href = href;
-    const img = document.createElement("img");
-    img.src = window.REFProducts.imagePath(id, 1);
-    img.alt = name;
-    img.loading = "lazy";
-    const back = document.createElement("img");
-    back.className = "account-fav-back";
-    back.src = window.REFProducts.imagePath(id, 2);
-    back.alt = "";
-    back.setAttribute("aria-hidden", "true");
-    back.loading = "lazy";
-    back.addEventListener("error", () => back.remove(), { once: true });
-    media.append(img, back);
+    media.append(...window.REFProducts.photoPair(id, name, "account-fav-back"));
 
     // name + bookmark on one row
     const head = document.createElement("div");

@@ -1,7 +1,8 @@
 // product.js
 // Dynamic product page driven by the Google Sheet CSV (loaded via products-data.js)
 // URL format: product.html?id=101 (id = UniqueID column)
-// Photos: assets/shop/products/<id>/<id>_1.png, _2.png ... found automatically
+// Photos: assets/shop/products/<id>/<id>_1.webp, _2.webp ... found automatically
+// (the zoom view swaps in the matching .png)
 
 (function () {
   // Swatch colours for the COLOR row, matched to the sheet's ColorDescription
@@ -20,21 +21,6 @@
   }
   window.REFSwatchFor = swatchFor; // shared with product-similar.js (colour tiles)
 
-  function getIdParam() {
-    const params = new URLSearchParams(window.location.search);
-    return params.get("id");
-  }
-
-  function findProductById(rows, id) {
-    if (!id) return null;
-    const target = String(id).trim();
-    return (
-      rows.find(
-        (r) =>
-          (r["UniqueID"] || "").trim() === target
-      ) || null
-    );
-  }
 
   function findVariants(rows, product) {
     if (!product) return [];
@@ -52,7 +38,7 @@
     if (window.refFavorites) put();
     else window.addEventListener("ref-favorites-ready", put, { once: true });
   }
-  import("./favorites.js?v=9").catch((e) => console.error("[favorites]", e));
+  import("./favorites.js?v=10").catch((e) => console.error("[favorites]", e));
 
   function renderImages(files, title, id) {
     const stack = document.getElementById("imageStack");
@@ -64,6 +50,7 @@
     files.forEach((src, idx) => {
       const img = document.createElement("img");
       img.src = src;
+      img.dataset.full = window.REFProducts.imagePath(id, idx + 1, "png"); // zoom view
       img.alt = (title || "Product") + " view " + (idx + 1);
       img.loading = "lazy";
       img.decoding = "async";
@@ -111,26 +98,12 @@
     });
   }
 
-  // Sizes: columns XS / S / M / L / XL / 2XL / 3XL in the Products tab.
-  // Any mark (e.g. "x") = in stock. An old "XXL" column counts as 2XL.
-  function getAvailableSizes(product) {
-    const available = new Set();
-    Object.keys(product).forEach((col) => {
-      const size = window.REFProducts.normSize(col);
-      const val = (product[col] || "").trim();
-      if (window.REFProducts.SIZE_ORDER.includes(size) && val && val !== "0") {
-        available.add(size);
-      }
-    });
-    return available;
-  }
-
   // chart = this product's size chart (matched by SourceItemNo), or null
   function renderSizeOptions(product, chart) {
     const row = document.getElementById("sizeRow");
     if (!row || !product) return;
 
-    const available = getAvailableSizes(product);
+    const available = new Set(window.REFProducts.availableSizes(product));
     // Show every size the blank comes in (from the size chart) plus any size
     // marked in stock — unmarked sizes show greyed out.
     const sizes = window.REFProducts.SIZE_ORDER.filter(
@@ -162,7 +135,7 @@
     });
 
     // [guide] — flush right on the same row, opens the size chart
-    if (chart) {
+    if (chart && chart.sizes.length) {
       const guide = document.createElement("button");
       guide.type = "button";
       guide.className = "size-guide-link";
@@ -316,85 +289,23 @@
         if (errorEl) errorEl.textContent = "please choose a size.";
         return;
       }
-      if (errorEl) errorEl.textContent = "";
-
-      const priceId      = product["StripePriceId"] || "";
-      const displayPrice = product["Price"] || "";
-      const title        = product["Title"] || "";
-      const uniqueId     = product["UniqueID"] || "";
-      const mainImage    = window.REFProducts.cartImageFile(uniqueId);
-      const color        = product["ColorDescription"] || "";
-      const colorCode    = swatchFor(color).replace(/^#/, "");
-
-      const newItem = {
-        id: uniqueId,
-        priceId,
-        title,
-        displayPrice,
-        file: mainImage,
-        size,
-        color,
-        colorCode,
-        quantity: 1
-      };
-
-      let cart;
-      try {
-        cart = JSON.parse(localStorage.getItem("ref_cart") || "[]");
-        if (!Array.isArray(cart)) cart = [];
-      } catch {
-        cart = [];
-      }
-
-      const existing = cart.find(
-        (item) =>
-          item.priceId === newItem.priceId &&
-          item.size === newItem.size &&
-          (item.color || "") === (newItem.color || "")
-      );
-
-      // Sales cap: all sizes of this item in the bag count together
-      const inBag = cart
-        .filter((item) => item.priceId === newItem.priceId)
-        .reduce((n, item) => n + (Number(item.quantity) || 1), 0);
-      if (inBag + 1 > productRemaining) {
-        if (errorEl) {
-          errorEl.textContent = productRemaining <= 0
-            ? "sold out."
-            : `only ${productRemaining} left — your bag already has ${inBag}.`;
-        }
-        return;
-      }
-
-      if (existing) {
-        existing.quantity = (existing.quantity || 1) + 1;
-      } else {
-        cart.push(newItem);
-      }
-
-      localStorage.setItem("ref_cart", JSON.stringify(cart));
+      // bag rules (sales cap etc.) live in cart.js
+      const msg = window.refCart ? window.refCart.add(product, size, productRemaining) : "";
+      if (errorEl) errorEl.textContent = msg;
+      if (msg) return;
 
       btn.classList.add("is-success");
       setTimeout(() => btn.classList.remove("is-success"), 600);
-
-      if (window.refCart) {
-        if (typeof window.refCart.render === "function") {
-          window.refCart.render();           // refresh contents
-        }
-        if (typeof window.refCart.openPanelTemporarily === "function") {
-          window.refCart.openPanelTemporarily(3000); // 3s
-        }
-      }
     });
   }
 
   // DETAILS toggle with smooth open/close
-  function setupDetails(detailsText) {
+  function setupDetails() {
     const toggle = document.getElementById("detailsToggle");
     const body   = document.getElementById("detailsBody");
     if (!toggle || !body) return;
 
-    body.textContent = detailsText || "";
+    body.textContent = "";
     body.style.maxHeight = "0px";
 
     toggle.addEventListener("click", () => {
@@ -416,6 +327,36 @@
     });
   }
 
+  // What's inside DETAILS: FABRIC and CARE from the size chart tabs
+  // ("Fabric" / "Care Instruction" columns). The Products tab's "Details"
+  // column isn't shown (it only held a "100% Cotton" placeholder).
+  function fillDetails(chart) {
+    const body = document.getElementById("detailsBody");
+    if (!body) return;
+    body.textContent = "";
+    const section = (label, lines) => {
+      if (!lines.length) return;
+      const p = document.createElement("p");
+      p.className = "details-section";
+      const h = document.createElement("span");
+      h.className = "product-policy-label";
+      h.textContent = label;
+      p.appendChild(h);
+      lines.forEach((line) => {
+        const l = document.createElement("span");
+        l.className = "details-line";
+        l.textContent = line;
+        p.appendChild(l);
+      });
+      body.appendChild(p);
+    };
+    const split = (text, re) => (text || "").split(re).map((x) => x.trim()).filter(Boolean);
+    section("FABRIC", split(chart.fabric, /;|\n/));   // "Outer…; Inner…" → 2 lines
+    section("CARE", split(chart.care, /\n/));
+    // already open → grow to fit the new lines
+    if (body.classList.contains("is-open")) body.style.maxHeight = body.scrollHeight + "px";
+  }
+
   function renderProduct(product, id, rows) {
     const titleEl     = document.getElementById("prodTitle");
     const priceEl     = document.getElementById("prodPrice");
@@ -426,13 +367,11 @@
       if (priceEl) priceEl.textContent = "";
       if (colorLabelEl) colorLabelEl.textContent = "COLOR";
       renderImages([], "");
-      setupDetails("");
+      setupDetails();
       return;
     }
 
     const title     = product["Title"]   || id || "Product";
-    const price     = product["Price"]   || "";
-    const details   = product["Details"] || "";
     const colorName = product["ColorDescription"] || "";
 
     if (titleEl) {
@@ -467,14 +406,17 @@
     Promise.all([window.REFProducts.loadSizeCharts(), window.REFProducts.loadStock()])
       .then(([charts, stock]) => {
         const chart = charts[(product["SourceItemNo"] || "").trim().toUpperCase()] || null;
-        if (chart) renderSizeOptions(product, chart);
+        if (chart) {
+          renderSizeOptions(product, chart);
+          fillDetails(chart);
+        }
         productRemaining = window.REFProducts.remainingFor(stock, product);
         setupPolicy(product, productRemaining);
         if (productRemaining <= 0) showSoldOut();
       });
     setupAddToCart(product);
     setupPolicy(product, Infinity);
-    setupDetails(details);
+    setupDetails();
   }
 
   // ----- Limited release notice -----
@@ -522,7 +464,7 @@
       location.replace("shop.html");
       return;
     }
-    const id = getIdParam();
+    const id = (new URLSearchParams(location.search).get("id") || "").trim();
     if (!id) {
       renderProduct(null, "", []);
       return;
@@ -530,7 +472,7 @@
 
     window.REFProducts.loadProducts()
       .then((rows) => {
-        const product = findProductById(rows, id);
+        const product = rows.find((r) => (r["UniqueID"] || "").trim() === id) || null;
         renderProduct(product, id, rows);
       })
       .catch((err) => {

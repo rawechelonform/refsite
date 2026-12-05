@@ -10,16 +10,13 @@
 
   <link rel="preload" as="image" href="avatar/avatar_intro.png">
   <!-- bump the cache-buster -->
-  <link rel="stylesheet" href="glitchreport.css?v=311">
+  <link rel="stylesheet" href="glitchreport.css?v=312">
 </head>
 <body>
   <!-- Fixed top-right back link -->
   <a href="artist.html" class="back-fixed" aria-label="Back to artist">
     &lt; <span class="back-label">back</span> &gt;
   </a>
-
-  <!-- Success banner (overlay on mobile; no layout shift) -->
-  <div id="reg-banner" class="reg-banner" aria-live="polite" role="status"></div>
 
   <div class="wrap">
     <div class="stage">
@@ -74,23 +71,5 @@
   </div>
 
   <script src="glitchreport.js?v=308"></script>
-  <script>
-    (function(){
-      const params = new URLSearchParams(location.search);
-      const isComplete = params.get('registration') === 'complete';
-      if (!isComplete) return;
-      const b = document.getElementById('reg-banner');
-      if (!b) return;
-      b.textContent = "registration complete";
-      b.classList.add('show');
-
-      // Optional: remove the query param so refresh doesn’t keep the banner
-      try {
-        const url = new URL(location.href);
-        url.searchParams.delete('registration');
-        window.history.replaceState({}, "", url.toString());
-      } catch(_) {}
-    })();
-  </script>
 </body>
 </html>

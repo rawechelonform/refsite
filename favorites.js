@@ -153,7 +153,7 @@ function heartButton(id) {
     e.stopPropagation(); // don't open the product when tapping the bookmark
     toggle(id);
   });
-  btn.addEventListener("keypress", (e) => e.stopPropagation());
+  btn.addEventListener("keydown", (e) => e.stopPropagation()); // Enter/Space on a card opens it
   paintButton(btn);
   return btn;
 }

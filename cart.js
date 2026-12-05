@@ -23,50 +23,19 @@
 
   /* ---------- cart clearing (RUNS IMMEDIATELY) ---------- */
 
-  function safeDispatchCartChanged(items) {
-    try {
-      window.dispatchEvent(
-        new CustomEvent("ref-cart-changed", { detail: { items } })
-      );
-    } catch (_) {}
-  }
-
   function clearCart(reason) {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch (_) {}
-
-    safeDispatchCartChanged([]);
-    // If cart UI exists on this page, re-render it
-    try {
-      if (typeof render === "function") render();
-    } catch (_) {}
-
-    // Visible proof in console that this ran
-    try {
-      console.log("[cart] cleared", reason);
-    } catch (_) {}
+    saveCart([]);
+    render();
+    console.log("[cart] cleared", reason);
   }
 
+  // Back from paying (Stripe adds ?session_id=…, lands on success.html —
+  // "/success" on Neocities) → empty the bag
   (function clearCartOnStripeSuccessReturn() {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const path = (window.location.pathname || "").toLowerCase();
-
-      const hasSessionId = params.has("session_id");
-      const isSuccessPage = path.endsWith("/success.html") || path.includes("success");
-
-      if (hasSessionId || isSuccessPage) {
-        clearCart(hasSessionId ? "stripe session_id" : "success page");
-
-        // Remove session_id so refresh/back doesn’t keep re-triggering
-        if (hasSessionId) {
-          const url = new URL(window.location.href);
-          url.searchParams.delete("session_id");
-          window.history.replaceState({}, "", url.toString());
-        }
-      }
-    } catch (_) {}
+    const hasSessionId = new URLSearchParams(location.search).has("session_id");
+    if (!hasSessionId && !location.pathname.toLowerCase().includes("success")) return;
+    clearCart(hasSessionId ? "stripe session_id" : "success page");
+    dropParam("session_id"); // so refresh/back doesn't re-trigger
   })();
 
   /* ---------- storage ---------- */
@@ -83,17 +52,13 @@
   }
 
   function saveCart(items) {
-    // IMPORTANT: if empty, remove the key entirely (hard clear)
+    items = items || [];
     try {
-      if (!items || items.length === 0) {
-        localStorage.removeItem(STORAGE_KEY);
-        safeDispatchCartChanged([]);
-        return;
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      // empty → remove the key entirely (hard clear)
+      if (items.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      else localStorage.removeItem(STORAGE_KEY);
     } catch (_) {}
-
-    safeDispatchCartChanged(items);
+    window.dispatchEvent(new CustomEvent("ref-cart-changed", { detail: { items } }));
   }
 
   /* ---------- open / close ---------- */
@@ -138,8 +103,17 @@
 
   /* ---------- helpers ---------- */
 
-  function getMenuBadgeEl() {
-    return document.getElementById("cartMenuCount");
+  // how many of a bag line (at least 1)
+  function qtyOf(it) { return Math.max(1, Math.floor(Number(it.quantity)) || 1); }
+  function totalQty(items) { return items.reduce((sum, it) => sum + qtyOf(it), 0); }
+
+  // remove ?name=… from the address bar (after handling it)
+  function dropParam(name) {
+    const params = new URLSearchParams(location.search);
+    if (!params.has(name)) return;
+    params.delete(name);
+    const q = params.toString();
+    history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
   }
 
   function parsePrice(str) {
@@ -173,7 +147,7 @@
       img.addEventListener("error", () => img.remove(), { once: true });
       thumbWrap.appendChild(img);
 
-      // Hover: swap to the 2nd photo (products/<id>/<id>_1.png → <id>_2.png)
+      // Hover: swap to the 2nd photo (products/<id>/<id>_1.webp → <id>_2.webp)
       const m = item.file.match(/^(.*_)1(\.[a-z]+)$/i);
       if (m) {
         const back = document.createElement("img");
@@ -213,7 +187,7 @@
     minusBtn.textContent = "−";
 
     const qtyLabel = document.createElement("span");
-    qtyLabel.textContent = String(item.quantity || 1);
+    qtyLabel.textContent = String(qtyOf(item));
 
     const plusBtn = document.createElement("button");
     plusBtn.type = "button";
@@ -234,18 +208,15 @@
   }
 
   // BAG [n] in the menubar — works on every page, even ones without the drawer
-  function updateBadge(items) {
-    const badge = getMenuBadgeEl();
-    if (!badge) return;
-    const totalQty = (items || readCart()).reduce((sum, it) => sum + (Number(it.quantity) || 0), 0);
-    badge.textContent = totalQty ? ` [${totalQty}]` : "";
-  }
-
   function render() {
-    updateBadge();
-    if (!listEl || !countEl) return;
-
     const items = readCart();
+    const count = totalQty(items);
+
+    // BAG [n] in the menubar — works on every page, even ones without the drawer
+    const badge = document.getElementById("cartMenuCount");
+    if (badge) badge.textContent = count ? ` [${count}]` : "";
+
+    if (!listEl || !countEl) return;
     listEl.innerHTML = "";
 
     if (!items.length) {
@@ -253,35 +224,53 @@
       empty.className = "cart-drawer-empty";
       empty.textContent = "your bag is empty.";
       listEl.appendChild(empty);
-
       countEl.textContent = "items: 0";
-
-      const badgeEmpty = getMenuBadgeEl();
-      if (badgeEmpty) badgeEmpty.textContent = "";
       return;
     }
 
     items.forEach((it, idx) => listEl.appendChild(renderRow(it, idx)));
 
-    const totalQty = items.reduce((sum, it) => sum + (it.quantity || 0), 0);
-
-    let subtotal = 0;
-    items.forEach((it) => {
-      const q = it.quantity || 0;
-      subtotal += parsePrice(it.displayPrice) * q;
-    });
-
+    const subtotal = items.reduce((sum, it) => sum + parsePrice(it.displayPrice) * qtyOf(it), 0);
     const subtotalText = "$" + subtotal.toFixed(2).replace(/\.00$/, "");
-
     countEl.innerHTML =
-      `items: ${totalQty}
+      `items: ${count}
        <span class="cart-drawer-subtotal">
          <span class="cart-drawer-subtotal-label">subtotal</span>
          ${subtotalText}
        </span>`;
+  }
 
-    const badge = getMenuBadgeEl();
-    if (badge) badge.textContent = totalQty ? ` [${totalQty}]` : "";
+  /* ---------- add (product page + favorites) ---------- */
+
+  // Add one of this product (a row from the sheet) in this size. All sizes of
+  // an item count together toward what's left (sales cap). Returns "" when
+  // added, or a short message saying why it couldn't be.
+  function addItem(row, size, remaining = Infinity) {
+    const items = readCart();
+    const priceId = row["StripePriceId"] || "";
+    const inBag = totalQty(items.filter((it) => it.priceId === priceId));
+    if (inBag + 1 > remaining) {
+      return remaining <= 0 ? "sold out." : `only ${remaining} left — your bag already has ${inBag}.`;
+    }
+
+    const color = row["ColorDescription"] || "";
+    const existing = items.find((it) => it.priceId === priceId && it.size === size && (it.color || "") === color);
+    if (existing) existing.quantity = qtyOf(existing) + 1;
+    else items.push({
+      id: row["UniqueID"] || "",
+      priceId,
+      title: row["Title"] || "",
+      displayPrice: row["Price"] || "",
+      file: window.REFProducts.cartImageFile(row["UniqueID"]),
+      size,
+      color,
+      quantity: 1,
+    });
+
+    saveCart(items);
+    render();
+    openPanelTemporarily(3000);
+    return "";
   }
 
   /* ---------- quantity ---------- */
@@ -291,7 +280,7 @@
     if (index < 0 || index >= items.length) return;
 
     const item = items[index];
-    const next = (item.quantity || 0) + delta;
+    const next = qtyOf(item) + delta;
 
     if (next <= 0) items.splice(index, 1);
     else item.quantity = next;
@@ -321,7 +310,7 @@
         items: items.map((it) => ({
           id: it.id || "",
           priceId: it.priceId,
-          quantity: Number(it.quantity) > 0 ? Number(it.quantity) : 1,
+          quantity: qtyOf(it),
           title: it.title || "",
           size: it.size || "",
           color: it.color || "",
@@ -358,6 +347,7 @@
   function handleSoldOutReturn() {
     const params = new URLSearchParams(window.location.search);
     const ids = (params.get("soldout") || "").split(",").filter(Boolean);
+    dropParam("soldout");
     if (!ids.length) return;
 
     const names = readCart()
@@ -365,20 +355,14 @@
       .map((it) => it.title || "an item");
     const list = [...new Set(names)].join(", ") || "an item in your bag";
     alert(`sorry — ${list} is sold out or doesn't have enough left. please update your bag.`);
-
-    params.delete("soldout");
-    const q = params.toString();
-    history.replaceState(null, "", window.location.pathname + (q ? "?" + q : "") + window.location.hash);
   }
 
   // Checkout bounced back with ?checkout_error=1 → short friendly note
   function handleCheckoutErrorReturn() {
     const params = new URLSearchParams(window.location.search);
     if (!params.has("checkout_error")) return;
+    dropParam("checkout_error");
     alert("sorry — checkout didn't go through. please try again in a moment.");
-    params.delete("checkout_error");
-    const q = params.toString();
-    history.replaceState(null, "", window.location.pathname + (q ? "?" + q : "") + window.location.hash);
   }
 
   // Keep bag prices current: if an item's price changed since it was added
@@ -451,6 +435,7 @@
     render();
 
     window.refCart = {
+      add: addItem,
       openPanel,
       closePanel,
       openPanelTemporarily,

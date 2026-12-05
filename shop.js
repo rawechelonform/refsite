@@ -2,7 +2,7 @@
 
 (() => {
   // Items come from the Google Sheet CSV (see products-data.js).
-  // Grid photo = assets/shop/products/<UniqueID>/<UniqueID>_1.png
+  // Grid photo = assets/shop/products/<UniqueID>/<UniqueID>_1.webp
   // Items with no _1 photo yet are hidden automatically.
 
   const grid = document.getElementById("shopGrid");
@@ -11,37 +11,22 @@
     const id = row["UniqueID"];
     // Display name: Title + StyleCode + [Color] → "Girl Monday Long Sleeve [White]"
     const color = (row["ColorDescription"] || "").trim();
-    const title = [row["Title"], (row["StyleCode"] || "").replace(/_/g, " "), color ? `[${color}]` : ""]
+    const base = [row["Title"], (row["StyleCode"] || "").replace(/_/g, " ")]
       .map((part) => (part || "").trim())
       .filter(Boolean)
       .join(" ");
+    const title = color ? `${base} [${color}]` : base;
     const card = document.createElement("article");
     card.className = "item";
     card.dataset.id = id;
 
-    const img = document.createElement("img");
-    img.src = window.REFProducts.imagePath(id, 1);
-    img.alt = title || id;
-    img.loading = "lazy";
-    img.decoding = "async";
-
-    // Remove the card if the image fails to load
+    // Front photo; hover swaps to the 2nd (the back, where the art usually is).
+    // No front photo → the card is removed.
+    const [img, back] = window.REFProducts.photoPair(id, title || id, "item-hover");
     img.addEventListener("error", () => card.remove(), { once: true });
-
-    // Hover: swap to the 2nd photo (the back, where the art usually is)
     const media = document.createElement("div");
     media.className = "item-media";
-    media.appendChild(img);
-
-    const back = document.createElement("img");
-    back.className = "item-hover";
-    back.src = window.REFProducts.imagePath(id, 2);
-    back.alt = "";
-    back.setAttribute("aria-hidden", "true");
-    back.loading = "lazy";
-    back.decoding = "async";
-    back.addEventListener("error", () => back.remove(), { once: true }); // no _2 → no swap
-    media.appendChild(back);
+    media.append(img, back);
 
     const meta = document.createElement("div");
     meta.className = "meta";
@@ -55,7 +40,6 @@
       b.textContent = ch;
       return b;
     };
-    const base = title.replace(/\s*\[[^\]]*\]$/, "");
     name.append(base);
     if (color) {
       name.append(" ", bracket("["), color, bracket("]"));
@@ -70,8 +54,6 @@
     card.appendChild(media);
     card.appendChild(meta);
 
-    // Make the whole card clickable → product.html?id=101
-    const targetUrl = "product.html?id=" + encodeURIComponent(id);
     // Phones: press and hold → flip to the back photo (like hovering);
     // let go → front again. A quick tap still opens the product page.
     let holdTimer = null, held = false;
@@ -88,38 +70,31 @@
     });
     card.addEventListener("contextmenu", (e) => e.preventDefault());
 
-    // Product pages are closed outside the allocation window (shop-settings.js)
+    // Whole card opens product.html?id=101 (click, or Enter / Space) — only
+    // while pre-orders are open (product pages are closed otherwise)
     if (window.REFProducts.orderingOpen()) {
-      card.addEventListener("click", () => {
-        window.location.href = targetUrl;
+      const open = () => { window.location.href = "product.html?id=" + encodeURIComponent(id); };
+      card.addEventListener("click", open);
+      card.tabIndex = 0;
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
       });
     }
-
-    // Keyboard accessibility (Enter / Space)
-    card.tabIndex = 0;
-    card.addEventListener("keypress", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        window.location.href = targetUrl;
-      }
-    });
 
     return card;
   }
 
   function render(rows) {
-    if (!grid) return;
-    rows.forEach((row) => grid.appendChild(makeItem(row)));
+    const cards = rows.map(makeItem);
+    grid.append(...cards);
 
     // Sales cap: swap the price for "sold out" once an item hits Max Items
     window.REFProducts.loadStock().then((stock) => {
       rows.forEach((row, i) => {
         if (window.REFProducts.remainingFor(stock, row) > 0) return;
-        const card = grid.querySelector(`[data-id="${CSS.escape(row["UniqueID"])}"] .meta-price`);
-        if (card) {
-          card.textContent = "sold out";
-          card.classList.add("is-sold-out");
-        }
+        const price = cards[i].querySelector(".meta-price");
+        price.textContent = "sold out";
+        price.classList.add("is-sold-out");
       });
     });
   }
@@ -189,7 +164,6 @@
   // Menubar is injected async; fonts change the title size — re-run on all of it
   const slot = document.querySelector("[data-menubar]");
   if (slot) new MutationObserver(layout).observe(slot, { childList: true, subtree: true });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   window.addEventListener("load", layout);
   window.addEventListener("resize", layout);
   mq.addEventListener ? mq.addEventListener("change", layout) : mq.addListener(layout);

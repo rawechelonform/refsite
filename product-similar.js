@@ -62,19 +62,9 @@
 
       const media = document.createElement("div");
       media.className = "similar-media";
-      const img = document.createElement("img");
-      img.src = P.imagePath(uid, 1);
-      img.alt = lead["Title"] || "";
-      img.loading = "lazy";
-      img.draggable = false;
+      const [img, back] = P.photoPair(uid, lead["Title"], "similar-back"); // flips on hover, like the hall
       img.addEventListener("error", () => a.remove(), { once: true });
-      const back = document.createElement("img");          // flips on hover, like the hall
-      back.className = "similar-back";
-      back.src = P.imagePath(uid, 2);
-      back.alt = "";
-      back.loading = "lazy";
-      back.draggable = false;
-      back.addEventListener("error", () => back.remove(), { once: true });
+      img.draggable = back.draggable = false;
       media.append(img, back);
 
       const name = document.createElement("div");

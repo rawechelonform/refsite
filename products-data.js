@@ -5,7 +5,8 @@
 //   (refresh it with assets/productdescriptions/update_REFsiteproductdescriptions.py)
 //
 // Photos are found automatically by UniqueID — no image columns needed:
-//   assets/shop/products/<id>/<id>_1.png, <id>_2.png, <id>_3.png ...
+//   assets/shop/products/<id>/<id>_1.webp, <id>_2.webp ... (small, shown on
+//   the site) plus a .png of each (full quality, used by the zoom view)
 //   _1 is the main photo (used on the grid + in the bag). Numbers must not skip.
 
 (function () {
@@ -14,48 +15,51 @@
 
   // ----- CSV -----
 
-  function splitCSVLine(line) {
-    const out = [];
-    let cur = "";
-    let inQuotes = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (ch === '"') {
-        if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
-        else inQuotes = !inQuotes;
-      } else if (ch === "," && !inQuotes) {
-        out.push(cur);
-        cur = "";
-      } else {
-        cur += ch;
-      }
+  // Whole file -> rows of cells. Handles quoted cells that contain commas
+  // or line breaks (e.g. multi-line "Care Instruction" cells).
+  function csvRows(text) {
+    const rows = [];
+    let row = [], cur = "", inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = false;
+        } else cur += ch;
+      } else if (ch === '"') inQuotes = true;
+      else if (ch === ",") { row.push(cur); cur = ""; }
+      else if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+        row.push(cur); rows.push(row); row = []; cur = "";
+      } else cur += ch;
     }
-    out.push(cur);
-    return out;
+    if (cur || row.length) { row.push(cur); rows.push(row); }
+    return rows;
   }
+  const isBlankRow = (r) => r.length === 1 && !r[0].trim();
 
   function parseCSV(text) {
-    const lines = text.trim().split(/\r?\n/).filter((l) => l.trim());
+    const lines = csvRows(text.trim()).filter((r) => !isBlankRow(r));
     if (!lines.length) return [];
     // The header row is the one with "UniqueID" (there may be group labels
     // like "Override" / "Displayed on Site" above it).
-    let h = lines.findIndex((l) => splitCSVLine(l).some((c) => c.trim() === "UniqueID"));
+    let h = lines.findIndex((r) => r.some((c) => c.trim() === "UniqueID"));
     if (h < 0) h = 0;
     // If a header name repeats (sizes under Override AND Displayed on Site,
     // or a spare Price column), the last NON-EMPTY value wins. So the site
     // reads "Displayed on Site", and an Override "0" still counts as sold out.
-    const headers = splitCSVLine(lines[h]).map((x) => x.trim());
+    const headers = lines[h].map((x) => x.trim());
     // The two "Price" columns are told apart by the label above them
     // ("Original" / "Discounted").
-    const above = h > 0 ? splitCSVLine(lines[h - 1]).map((x) => x.trim()) : [];
+    const above = h > 0 ? lines[h - 1].map((x) => x.trim()) : [];
     headers.forEach((name, i) => {
       if (name !== "Price") return;
       if (/discount/i.test(above[i] || "")) headers[i] = "Discounted Price";
       else if (/original/i.test(above[i] || "")) headers[i] = "Original Price";
     });
 
-    return lines.slice(h + 1).map((line) => {
-      const cols = splitCSVLine(line);
+    return lines.slice(h + 1).map((cols) => {
       const obj = {};
       headers.forEach((name, i) => {
         const val = (cols[i] || "").trim();
@@ -92,10 +96,33 @@
 
   // ----- Images -----
 
-  // Path relative to the site root
-  function imagePath(id, n) {
+  // Path relative to the site root. WebP everywhere on the site (small,
+  // fast); ext "png" = the full-quality copy (zoom view).
+  function imagePath(id, n, ext = "webp") {
     const safe = encodeURIComponent(String(id).trim());
-    return `assets/shop/products/${safe}/${safe}_${n}.png`;
+    return `assets/shop/products/${safe}/${safe}_${n}.${ext}`;
+  }
+
+  // Front photo (_1) + back photo (_2) stacked on it, shown on hover / hold
+  // (the CSS for backClass does the swap). The back removes itself when
+  // there's no _2. Returns [front, back] — the caller decides what happens
+  // when the front is missing.
+  function photoPair(id, alt, backClass) {
+    const make = (n) => {
+      const img = document.createElement("img");
+      img.src = imagePath(id, n);
+      img.loading = "lazy";
+      img.decoding = "async";
+      return img;
+    };
+    const front = make(1);
+    front.alt = alt || "";
+    const back = make(2);
+    back.className = backClass;
+    back.alt = "";
+    back.setAttribute("aria-hidden", "true");
+    back.addEventListener("error", () => back.remove(), { once: true });
+    return [front, back];
   }
 
   // Same path, relative to assets/shop/ (what the bag/cart expects)
@@ -129,6 +156,8 @@
   // (inches / cm), a size (XS…3XL) and a measurement (Length, Chest…), in
   // any order — so tops (unit/size/measure) and bottoms (size/measure/unit)
   // both work. Rows are matched to products by SourceItemNo.
+  // "Fabric" and "Care Instruction" columns are read too (shown under
+  // DETAILS on the product page).
 
   const SIZE_CHART_URLS = [
     "assets/productdescriptions/REFsite_tops_sizechart.csv",
@@ -148,14 +177,14 @@
   }
 
   function parseSizeChart(text) {
-    const lines = text.trim().split(/\r?\n/).map(splitCSVLine);
+    const lines = csvRows(text.trim());
     if (lines.length < 4) return {};
     const head = lines.slice(0, 3);
     const width = Math.max(...lines.map((l) => l.length));
 
     // Work out what each column is
     const cols = [];
-    let idCol = -1, noteCol = -1;
+    let idCol = -1, noteCol = -1, fabricCol = -1, careCol = -1;
     for (let c = 0; c < width; c++) {
       let unit = "", size = "", measure = "";
       head.forEach((row) => {
@@ -168,6 +197,8 @@
       const m = measure.toLowerCase();
       if (m === "sourceitemno") idCol = c;
       else if (m === "note" || m === "notes") noteCol = c;
+      else if (m === "fabric" || m === "composition") fabricCol = c;
+      else if (m.startsWith("care")) careCol = c;
       else if (unit && size && measure) cols[c] = { unit, size, measure };
     }
     if (idCol < 0) return {};
@@ -176,7 +207,9 @@
     lines.slice(3).forEach((row) => {
       const id = (row[idCol] || "").trim().toUpperCase();
       if (!id) return;
-      const chart = { measures: [], sizes: [], in: {}, cm: {}, note: noteCol >= 0 ? (row[noteCol] || "").trim() : "" };
+      const cell = (c) => (c >= 0 ? (row[c] || "").trim() : "");
+      const chart = { measures: [], sizes: [], in: {}, cm: {}, note: cell(noteCol),
+                      fabric: cell(fabricCol), care: cell(careCol) };
       cols.forEach((col, c) => {
         if (!col) return;
         if (!chart.measures.includes(col.measure)) chart.measures.push(col.measure);
@@ -186,9 +219,20 @@
         if (!chart.sizes.includes(col.size)) chart.sizes.push(col.size);
       });
       chart.sizes.sort((a, b) => SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b));
-      if (chart.sizes.length) charts[id] = chart;
+      if (chart.sizes.length || chart.fabric || chart.care) charts[id] = chart;
     });
     return charts;
+  }
+
+  // Sizes marked in stock on the Products tab (columns XS…3XL; any mark,
+  // e.g. "x", = in stock, "0" or empty = not). An old "XXL" column = 2XL.
+  function availableSizes(row) {
+    const marked = new Set();
+    Object.keys(row).forEach((col) => {
+      const v = (row[col] || "").trim();
+      if (v && v !== "0") marked.add(normSize(col));
+    });
+    return SIZE_ORDER.filter((s) => marked.has(s));
   }
 
   let chartCache = null;
@@ -270,6 +314,45 @@
     return now < opens ? "before" : now < closes ? "during" : "after";
   }
 
+  // ----- Countdown clocks (hall-notice.js + preorder-bar.js) -----
+
+  // Time left until `target` → { left (seconds), d, h, m, s }
+  function timeLeft(target) {
+    const left = Math.max(0, Math.floor((target - Date.now()) / 1000));
+    return {
+      left,
+      d: Math.floor(left / 86400),
+      h: Math.floor((left % 86400) / 3600),
+      m: Math.floor((left % 3600) / 60),
+      s: left % 60,
+    };
+  }
+  const pad2 = (n) => String(n).padStart(2, "0");
+
+  // Runs a countdown with the load-in scramble: for a moment every number
+  // shows random digits, then they lock onto the real time one after another,
+  // left to right. draw(locked) paints the clock; locked(i) says whether
+  // number i (0 = leftmost) shows its real value yet. Return false from draw
+  // to stop the clock.
+  const SCRAMBLE_MS = 700;   // all scrambling before the first number locks
+  const STAGGER_MS = 220;    // gap between each number locking in
+  function runCountdown(cells, draw) {
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const start = Date.now();
+    const end = reduce ? start : start + SCRAMBLE_MS + (cells - 1) * STAGGER_MS;
+    const locked = (i) => reduce || Date.now() >= start + SCRAMBLE_MS + i * STAGGER_MS;
+    const fast = setInterval(() => {               // fast frames while scrambling…
+      draw(locked);
+      if (Date.now() >= end) clearInterval(fast);
+    }, 45);
+    draw(locked);
+    const slow = setInterval(() => {               // …then once a second
+      if (Date.now() < end) return;
+      if (draw(locked) === false) clearInterval(slow);
+    }, 1000);
+  }
+  const randomDigits = (len) => Array.from({ length: len }, () => Math.floor(Math.random() * 10)).join("");
+
   // Ordering is open only during the window (or with no dates set).
   function orderingOpen() {
     const ph = orderingPhase();
@@ -278,7 +361,8 @@
 
   window.REFProducts = {
     renderPrice, orderingOpen, orderingPhase, previewOpen,
-    loadProducts, imagePath, cartImageFile, findImages,
-    loadSizeCharts, SIZE_ORDER, normSize, loadStock, remainingFor
+    timeLeft, pad2, runCountdown, randomDigits,
+    loadProducts, imagePath, photoPair, cartImageFile, findImages,
+    loadSizeCharts, SIZE_ORDER, normSize, availableSizes, loadStock, remainingFor
   };
 })();

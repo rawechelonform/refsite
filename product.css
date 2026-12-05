@@ -412,9 +412,12 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-width: 44ch;
+}
+.product-policy,
+.details-section {
   font: 9.5px/1.55 ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   color: #aaa;
-  max-width: 44ch;
 }
 .product-policy p { margin: 0; }
 
@@ -463,6 +466,12 @@ body {
   border: none;
   padding: 0;
 }
+
+/* FABRIC / CARE sections (product.js fillDetails) — same look as the
+   policy notes (.product-policy text + .product-policy-label) */
+.details-section { margin: 0; }
+.details-section + .details-section { margin-top: 10px; }
+.details-line { display: block; }
 
 .details-body.is-open {
   /* max-height is set inline via JS for smoother scroll */

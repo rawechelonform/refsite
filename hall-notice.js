@@ -21,9 +21,7 @@
 
   // Same open/closed switch as the rest of the shop (incl. ?preview=open)
   const P = window.REFProducts;
-  const phaseNow = () => P && P.orderingPhase ? P.orderingPhase()
-    : (Date.now() < opens ? "before" : Date.now() < closes ? "during" : "after");
-  if (phaseNow() === "during") return; // pre-order mode: no notice
+  if (!P || P.orderingPhase() === "during") return; // pre-order mode: no notice
 
   // Text that changes with the phase
   const PHASES = {
@@ -47,58 +45,17 @@
   set("[data-notice-opens]", fmt(opens));
   set("[data-notice-closes]", fmt(closes));
 
-  const pad = (n) => String(n).padStart(2, "0");
-  let timer = null;
-
-  // Load-in scramble: each number shows random digits, then locks onto the
-  // real countdown one after another, left to right (days → seconds).
+  // DD HH MM SS, with the shared load-in scramble (products-data.js)
   const CELLS = ["[data-clock-d]", "[data-clock-h]", "[data-clock-m]", "[data-clock-s]"];
-  const SCRAMBLE_MS = 700;   // how long everything scrambles before the first lock
-  const STAGGER_MS = 220;    // gap between each number locking in
-  const reduceMotion = window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const startAt = Date.now();
-  const lockAt = (i) => reduceMotion ? 0 : startAt + SCRAMBLE_MS + i * STAGGER_MS;
-  const randomPair = () => pad(Math.floor(Math.random() * 100));
-
-  function values() {
-    const now = Date.now();
-    const phase = phaseNow();
-    if (phase === "during") { location.reload(); return { phase, digits: ["00","00","00","00"] }; }
-    const target = phase === "before" ? opens : closes;
-    const left = Math.max(0, Math.floor((target - now) / 1000));
-    return {
-      phase,
-      digits: [
-        pad(Math.floor(left / 86400)),
-        pad(Math.floor((left % 86400) / 3600)),
-        pad(Math.floor((left % 3600) / 60)),
-        pad(left % 60),
-      ],
-    };
-  }
-
-  function draw() {
-    const { phase, digits } = values();
-    const now = Date.now();
-    CELLS.forEach((sel, i) => set(sel, now >= lockAt(i) ? digits[i] : randomPair()));
+  P.runCountdown(CELLS.length, (locked) => {
+    const phase = P.orderingPhase();
+    if (phase === "during") { location.reload(); return false; } // pre-orders just opened
+    const t = P.timeLeft(phase === "before" ? opens : closes);
+    [t.d, t.h, t.m, t.s].forEach((n, i) => set(CELLS[i], locked(i) ? P.pad2(n) : P.randomDigits(2)));
     set("[data-notice-until]", PHASES[phase].until);
     set("[data-notice-status]", PHASES[phase].status);
     box.dataset.phase = phase;
-    return phase;
-  }
-
-  // fast frames while scrambling, then once a second
-  const scrambleEnd = lockAt(CELLS.length - 1);
-  const scrambler = setInterval(() => {
-    draw();
-    if (Date.now() >= scrambleEnd) clearInterval(scrambler);
-  }, 45);
-
-  draw();
-  timer = setInterval(() => {
-    if (Date.now() < scrambleEnd) return;
-    if (draw() === "after") clearInterval(timer);
-  }, 1000);
+    return phase !== "after"; // closed → stop ticking
+  });
   box.hidden = false;
 })();

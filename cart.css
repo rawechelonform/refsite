@@ -226,7 +226,6 @@
 }
 
 /* NEW: make it obvious what's clickable */
-.cart-drawer-clickable,
 .cart-drawer-thumb-wrap,
 .cart-drawer-item-title {
   cursor: pointer;

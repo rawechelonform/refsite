@@ -74,18 +74,6 @@ body {
   font: 12px/1.6 ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
-/* optional: link back */
-.checkout-link {
-  display: inline-block;
-  margin-top: 14px;
-  color: #fff;
-  text-decoration: none;
-  border-bottom: 1px solid rgba(255,255,255,0.5);
-}
-.checkout-link:hover {
-  border-bottom-color: #fff;
-}
-
 /* =========================
    MENUBAR OVERRIDES
    ========================= */

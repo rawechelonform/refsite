@@ -47,15 +47,6 @@ html, body {
 /* Utility */
 .hidden { display: none !important; }
 
-/* Generic offscreen utility for elements that must still function */
-.offscreen {
-  position: absolute !important;
-  left: -9999px !important;
-  width: 1px !important;
-  height: 1px !important;
-  overflow: hidden !important;
-}
-
 /* honeypot */
 .hp-field {
   position: absolute !important;
@@ -331,21 +322,6 @@ html.android-stable #cmd.cmd {
   -webkit-text-decoration-skip: none !important;
   text-decoration-skip-ink: none !important;
 }
-
-/* Banner base (kept for parity; artist page shows it) */
-.reg-banner {
-  position: relative;
-  width: 100%;
-  background: #0a0;
-  color: #000;
-  font-family: 'DotGothic16', system-ui, monospace;
-  letter-spacing: 0.05em;
-  padding: 10px 14px;
-  border-bottom: 2px solid #030;
-  display: none;
-  z-index: 5;
-}
-.reg-banner.show { display: block; }
 
 /* === iOS Chrome: remove blue focus box on touch === */
 html.ios-chrome #typed:focus,

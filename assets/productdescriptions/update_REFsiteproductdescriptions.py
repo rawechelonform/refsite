@@ -9,8 +9,8 @@ FOLDER = os.path.dirname(os.path.abspath(__file__))
 # tab gid (number after #gid= in the sheet URL)  ->  local file
 TABS = {
     "0":          "REFsiteproductdescriptions.csv",  # Products
-    "865304466":  "REFsite_tops_sizechart.csv",      # Tops Size Chart
-    "1143724013": "REFsite_bottoms_sizechart.csv",   # Bottoms Size Chart
+    "865304466":  "REFsite_tops_sizechart.csv",      # Top Details (size chart + fabric + care)
+    "1143724013": "REFsite_bottoms_sizechart.csv",   # Bottom Details (size chart + fabric + care)
 }
 
 for gid, filename in TABS.items():

@@ -2,3 +2,6 @@
 # large design sources (do not commit)
 *.psd
 .DS_Store
+
+# installed libraries (the site doesn't use them; payments live in ref-payments-backend)
+node_modules/

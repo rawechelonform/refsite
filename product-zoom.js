@@ -26,8 +26,21 @@
     view.scrollTo({ top: bigs[i].offsetTop, behavior: smooth ? "smooth" : "auto" });
   }
 
+  // swap in the full-quality PNG for photo i, once it has downloaded
+  // (stays on the WebP if there's no PNG)
+  function upgrade(i) {
+    const big = bigs[i];
+    if (!big || !big.dataset.full) return;
+    const full = big.dataset.full;
+    delete big.dataset.full;
+    const hi = new Image();
+    hi.onload = () => { big.src = full; };
+    hi.src = full;
+  }
+
   function setCurrent(i) {
     current = i;
+    [i, i - 1, i + 1].forEach(upgrade); // this photo + its neighbours
     thumbs.forEach((t, n) => t.classList.toggle("is-current", n === i));
     // keep the current preview in the middle of the column
     const t = thumbs[i], rail = t && t.parentElement;
@@ -88,8 +101,11 @@
     imgs.forEach((img, i) => {
       const src = img.currentSrc || img.src;
 
+      // starts as the WebP already on the page (instant); swapped for the
+      // full-quality PNG once you're on it (upgrade() below)
       const big = document.createElement("img");
       big.src = src;
+      if (img.dataset.full) big.dataset.full = img.dataset.full;
       big.alt = img.alt;
       big.decoding = "async";
       list.appendChild(big);

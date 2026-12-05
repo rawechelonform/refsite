@@ -33,17 +33,12 @@
     const t = e.target;
     if (t.closest && t.closest(".product-info, .cart-drawer, .size-guide, .cart-drawer-overlay, .zoom-view, .similar")) return;
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-    if (dy > 0) {
-      // down: photos first, then the page
-      if (window.scrollY > 0 || paneAtBottom()) return; // let the page scroll
-      pane.scrollBy({ top: dy });
-      e.preventDefault();
-    } else if (dy < 0) {
-      // up: the page back to the top first, then the photos
-      if (window.scrollY > 0 || paneAtTop()) return;
-      pane.scrollBy({ top: dy });
-      e.preventDefault();
-    }
+    // down: photos first, then the page. up: the page back to the top
+    // first, then the photos. Otherwise let the page scroll.
+    const photosDone = dy > 0 ? paneAtBottom() : paneAtTop();
+    if (!dy || window.scrollY > 0 || photosDone) return;
+    pane.scrollBy({ top: dy });
+    e.preventDefault();
   }, { passive: false });
 
   let queued = false;
