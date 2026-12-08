@@ -152,3 +152,17 @@ html, body {
   /* Optional polish: tighten spacing a bit on short heights */
   .hub { gap: 12px; }
 }
+
+/* ===== Very big screens (wider than 1920px) =====
+   Grow in proportion to the screen (same look as at 1920px, just bigger),
+   like Sad Girls and Machines. --k = 1px at 1920 wide. */
+@media (min-width: 1920px) {
+  :root {
+    --k: calc(100vw / 1920);
+    --gap: calc(24 * var(--k));
+    --maxw: calc(1200 * var(--k));
+    --edge-pad: calc(24 * var(--k));
+  }
+  .tile img { max-width: calc(440 * var(--k)); }
+  .tile::after { font-size: calc(46 * var(--k)); }
+}

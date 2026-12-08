@@ -428,3 +428,63 @@ body.menu-transparent .brand-link:hover {
   background: rgba(255,255,255,0.18) !important;
   color: #fff !important;
 }
+
+/* ===== Very big screens (wider than 1920px) =====
+   Grow in proportion to the screen (same look as at 1920px, just bigger),
+   like the other pages. Covers sign in / create account and the signed-in
+   account view (favorites, order history). --k = 1px at 1920 wide. */
+@media (min-width: 1920px) {
+  :root { --k: calc(100vw / 1920); }
+  body { font-size: calc(13 * var(--k)); }
+  .page { gap: calc(24 * var(--k)); }
+  .account-shell { max-width: calc(560 * var(--k)); padding: 0 calc(24 * var(--k)); }
+  .account-panel { padding: calc(22 * var(--k)) calc(22 * var(--k)) calc(24 * var(--k)); }
+
+  .account-title { font-size: calc(16 * var(--k)); }
+  .account-subtitle {
+    margin: calc(44 * var(--k)) 0 calc(14 * var(--k));
+    padding-bottom: calc(8 * var(--k));
+    font-size: calc(11 * var(--k));
+  }
+  .account-note,
+  .account-hint { margin-top: calc(4 * var(--k)); font-size: calc(12 * var(--k)); }
+  .account-hint { font-size: calc(11 * var(--k)); margin-top: calc(-6 * var(--k)); }
+  .account-error { min-height: calc(16 * var(--k)); font-size: calc(11 * var(--k)); }
+  .account-msg { font-size: calc(11 * var(--k)); }
+  .account-why { margin-bottom: calc(16 * var(--k)); }
+
+  .account-tabs { gap: calc(18 * var(--k)); margin-bottom: calc(18 * var(--k)); }
+  .account-tab { padding-bottom: calc(8 * var(--k)); font-size: calc(11 * var(--k)); }
+
+  .account-form { gap: calc(12 * var(--k)); }
+  .account-form label { gap: calc(5 * var(--k)); font-size: calc(10 * var(--k)); }
+  .account-form label.account-check { gap: calc(8 * var(--k)); font-size: calc(11 * var(--k)); }
+  .account-form .account-check input { width: calc(13 * var(--k)); height: calc(13 * var(--k)); }
+  .account-row { gap: calc(12 * var(--k)); }
+  .account-form input { padding: calc(8 * var(--k)) calc(10 * var(--k)); font-size: calc(13 * var(--k)); }
+  .account-button { padding: calc(8 * var(--k)) calc(16 * var(--k)); font-size: calc(11 * var(--k)); }
+  .account-link-button { font-size: calc(11 * var(--k)); }
+
+  .account-head { gap: calc(16 * var(--k)); }
+  .account-orders { gap: calc(12 * var(--k)); }
+  .account-order { padding-top: calc(12 * var(--k)); font-size: calc(12 * var(--k)); }
+  .account-order-status { margin-top: calc(4 * var(--k)); font-size: calc(11 * var(--k)); }
+  .account-order-items { margin-top: calc(8 * var(--k)); font-size: calc(12 * var(--k)); gap: calc(8 * var(--k)); }
+  .account-order-item { gap: calc(12 * var(--k)); }
+  .account-order-thumb { width: calc(48 * var(--k)); }
+  .account-order-ref { margin-top: calc(8 * var(--k)); font-size: calc(10 * var(--k)); }
+
+  .account-favs { gap: calc(18 * var(--k)) calc(14 * var(--k)); }
+  .account-fav { font-size: calc(11 * var(--k)); }
+  .account-fav-row { gap: calc(8 * var(--k)); margin-top: calc(8 * var(--k)); }
+  .account-fav-price { margin-top: calc(2 * var(--k)); }
+  .fav-heart svg { width: calc(13 * var(--k)); height: calc(12 * var(--k)); }
+  .account-fav-add { margin-top: calc(10 * var(--k)); padding: calc(8 * var(--k)) 0; font-size: calc(11 * var(--k)); }
+  .account-fav-sizes { margin-top: calc(10 * var(--k)); gap: calc(6 * var(--k)); }
+  .account-fav-sizes button {
+    min-width: calc(30 * var(--k));
+    padding: calc(7 * var(--k)) calc(4 * var(--k));
+    font-size: calc(10 * var(--k));
+  }
+  .account-fav-msg { margin-top: calc(6 * var(--k)); font-size: calc(11 * var(--k)); }
+}

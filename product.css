@@ -906,3 +906,66 @@ html.has-buybar .buybar:not([hidden]) {
   .similar { padding: 0 8px; }
   .similar-item { flex-basis: 130px; }
 }
+
+/* ===== Very big screens (wider than 1920px) =====
+   Grow in proportion to the screen (same look as at 1920px, just bigger),
+   like Sad Girls and Machines. --k = 1px at 1920 wide. */
+@media (min-width: 1920px) {
+  :root {
+    --k: calc(100vw / 1920);
+    --maxw: calc(1100 * var(--k));
+    --grid-pad: calc(24 * var(--k));
+  }
+  .page { gap: calc(24 * var(--k)); }
+  .product-shell { gap: calc(32 * var(--k)); }
+  .product-main { gap: calc(12 * var(--k)); }
+  .product-info { padding: calc(16 * var(--k)) calc(18 * var(--k)); gap: calc(10 * var(--k)); }
+
+  .product-title { font-size: calc(28 * var(--k)); }
+  .product-price { font-size: calc(14 * var(--k)); }
+  .product-subline { font-size: calc(12 * var(--k)); }
+  .product-field { gap: calc(6 * var(--k)); margin-top: calc(10 * var(--k)); }
+  .product-label { font-size: calc(11 * var(--k)); }
+  .product-color-name { font-size: calc(10 * var(--k)); }
+  .color-row { gap: calc(10 * var(--k)); }
+  .product-color-chip { width: calc(22 * var(--k)); height: calc(16 * var(--k)); }
+  .size-row { gap: calc(12 * var(--k)); }
+  .product-size-pill { font-size: calc(14 * var(--k)); }
+  .product-sold-out { font-size: calc(13 * var(--k)); }
+  .size-guide-link { font-size: calc(10 * var(--k)); }
+  .product-error { min-height: calc(18 * var(--k)); font-size: calc(11 * var(--k)); }
+  .buy-button {
+    margin-top: calc(12 * var(--k));
+    padding: calc(8 * var(--k)) calc(16 * var(--k));
+    font-size: calc(13 * var(--k));
+  }
+  .product-policy { margin-top: calc(18 * var(--k)); gap: calc(8 * var(--k)); }
+  .product-policy,
+  .details-section { font-size: calc(9.5 * var(--k)); }
+  .details-block { margin-top: calc(16 * var(--k)); }
+  .details-toggle { font-size: calc(8 * var(--k)); }
+  .details-body { margin-top: calc(6 * var(--k)); font-size: calc(13 * var(--k)); }
+  .details-section + .details-section { margin-top: calc(10 * var(--k)); }
+
+  /* size guide pop-up */
+  .size-guide-panel { width: min(calc(560 * var(--k)), 100%); padding: calc(16 * var(--k)) calc(18 * var(--k)); }
+  .size-guide-title,
+  .size-guide-close,
+  .size-guide-units button { font-size: calc(11 * var(--k)); }
+  .size-guide table { font-size: calc(12 * var(--k)); }
+  .size-guide th,
+  .size-guide td { padding: calc(6 * var(--k)) calc(8 * var(--k)); }
+  .size-guide thead th { font-size: calc(10 * var(--k)); }
+  .size-guide-note { font-size: calc(11 * var(--k)); }
+
+  /* YOU MIGHT LIKE… */
+  .similar { margin-top: calc(24 * var(--k)); }
+  .similar-head { margin-bottom: calc(12 * var(--k)); font-size: calc(11 * var(--k)); }
+  .similar-track { gap: calc(14 * var(--k)); }
+  .similar-item { flex-basis: calc(170 * var(--k)); }
+  .similar-name,
+  .similar-price { font-size: calc(10 * var(--k)); }
+  .similar-name { margin-top: calc(8 * var(--k)); }
+  .similar-tiles { gap: calc(4 * var(--k)); }
+  .similar-tile { width: calc(10 * var(--k)); height: calc(10 * var(--k)); }
+}

@@ -203,3 +203,27 @@
 @media (max-width: 600px) and (orientation: portrait) {
   .phone-break { display: inline; }
 }
+
+/* Very big screens (wider than 1920px): grow in proportion to the screen,
+   like the Common Hall itself. --k = 1px at 1920 wide. */
+@media (min-width: 1920px) {
+  .hall-notice { --k: calc(100vw / 1920); }
+  .hall-notice-panel {
+    width: min(calc(560 * var(--k)), 100%);
+    padding: calc(28 * var(--k)) calc(32 * var(--k)) calc(30 * var(--k));
+  }
+  .hall-notice-close { width: calc(24 * var(--k)); height: calc(24 * var(--k)); font-size: calc(11 * var(--k)); }
+  .hall-notice-head { gap: calc(16 * var(--k)); padding-bottom: calc(10 * var(--k)); font-size: calc(11 * var(--k)); }
+  .hall-notice-batch { margin: calc(22 * var(--k)) 0 calc(6 * var(--k)); font-size: calc(30 * var(--k)); }
+  .hall-notice-window { margin-bottom: calc(18 * var(--k)); font-size: calc(12 * var(--k)); }
+  .hall-notice-window b { margin-top: calc(2 * var(--k)); font-size: calc(15 * var(--k)); }
+  .hall-notice-body { margin-bottom: calc(26 * var(--k)); font-size: calc(11 * var(--k)); }
+  .hall-notice-clock { gap: calc(6 * var(--k)); font-size: calc(36 * var(--k)); }
+  .hall-notice-clock .cell small { margin-top: calc(6 * var(--k)); font-size: calc(7 * var(--k)); }
+  .hall-notice-until { margin-bottom: calc(14 * var(--k)); font-size: calc(12 * var(--k)); }
+  .hall-notice-notify {
+    margin-top: calc(32 * var(--k));
+    font-size: calc(11 * var(--k));
+    text-underline-offset: calc(3 * var(--k));
+  }
+}

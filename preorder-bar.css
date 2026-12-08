@@ -78,3 +78,17 @@
   position: absolute;
   top: 0 !important;
 }
+
+/* Very big screens (wider than 1920px): grow in proportion to the screen,
+   like the pages themselves. --k = 1px at 1920 wide. */
+@media (min-width: 1920px) {
+  .preorder-bar {
+    --k: calc(100vw / 1920);
+    gap: calc(12 * var(--k));
+    padding: calc(6 * var(--k)) calc(12 * var(--k));
+  }
+  .preorder-bar-label,
+  .preorder-bar .pb-unit { font-size: calc(12 * var(--k)); }
+  .preorder-bar-clock { font-size: calc(13 * var(--k)); }
+  .preorder-bar a { text-underline-offset: calc(3 * var(--k)); }
+}
