@@ -390,6 +390,8 @@ body.menu-transparent .brand-link:hover {
   transition: opacity 300ms ease;
 }
 .reg-banner.show { opacity: 1; }
+/* NOTIFY ME sign-up: "You're on the list." at the top */
+.reg-banner.is-top { top: calc(var(--barh, 24px) + env(safe-area-inset-top, 0px) + 36px); bottom: auto; }
 
 /* ===== Very big screens (wider than 1920px) =====
    Grow the shirts, gaps and labels in proportion to the screen (same look

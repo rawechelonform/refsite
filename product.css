@@ -796,7 +796,9 @@ html.zoom-open body { overflow: hidden; }
   transition: opacity 300ms ease;
 }
 .reg-banner.show { opacity: 1; }
-html.has-buybar .reg-banner { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); } /* above the phone purchase bar */
+/* NOTIFY ME sign-up: "You're on the list." at the top, under the pre-order bar */
+.reg-banner.is-top { top: calc(var(--barh, 24px) + env(safe-area-inset-top, 0px) + 50px); bottom: auto; }
+html.has-buybar .reg-banner:not(.is-top) { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); } /* above the phone purchase bar */
 
 /* =========================
    PHONE PURCHASE BAR (product-buybar.js)

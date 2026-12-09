@@ -28,6 +28,8 @@
   // Already closed during this visit → don't show it again
   const SEEN_KEY = "ref_hall_notice_closed";
   try { if (sessionStorage.getItem(SEEN_KEY)) return; } catch {}
+  // Just signed up from "Notify me" → land on the Common Hall itself
+  if (new URLSearchParams(location.search).has("registration")) return;
 
   // "FEBRUARY 1, 2027 – FEBRUARY 15, 2027"
   const fmt = (d) => d.toLocaleDateString("en-US", {
@@ -75,6 +77,12 @@
   const touchScreen = window.matchMedia("(pointer: coarse)").matches;
   const shouldClose = (e) => e.target === box || (touchScreen && !e.target.closest("a"));
   box.addEventListener("click", (e) => { if (shouldClose(e)) close(); });
+  // "Notify me" → the sign-up page; coming back (Back, or after signing up)
+  // lands on the Common Hall without the notice
+  const notify = box.querySelector(".hall-notice-notify");
+  if (notify) notify.addEventListener("click", () => {
+    try { sessionStorage.setItem(SEEN_KEY, "1"); } catch {}
+  });
   const xBtn = box.querySelector(".hall-notice-close"); // the X box in the corner
   if (xBtn) xBtn.addEventListener("click", close);
   box.addEventListener("touchend", (e) => {

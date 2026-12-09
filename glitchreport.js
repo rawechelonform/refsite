@@ -7,7 +7,10 @@ const NEXT_URL = (() => {
     const ref = document.referrer ? new URL(document.referrer) : null;
     if (ref && ref.origin === location.origin && !/glitchreport/i.test(ref.pathname)) {
       if (/artist/i.test(ref.pathname)) return FALLBACK_URL;
-      ref.searchParams.set("registration", "complete"); // page shows "registration complete."
+      // page shows "registration complete." — or, for batch alerts,
+      // "You're on the list." at the top (reg-banner.js)
+      const batch = new URLSearchParams(location.search).get("list") === "batch";
+      ref.searchParams.set("registration", batch ? "list" : "complete");
       return ref.href;
     }
   } catch {}
@@ -571,8 +574,8 @@ const STATIC_TEXT = LIST === "batch" ? "BATCH ALERT REGISTRATION //" : "GLITCH R
 const TYPED_TEXT  = " ENTER EMAIL + PRESS ENTER";
 
 // Signed in to a REF account → their email is already filled in (they can
-// still change it), once the line above has finished typing. Only fills an
-// empty prompt.
+// still change it), a moment after the line above has finished typing and
+// the ">" has appeared. Only fills an empty prompt.
 let promptReady = false, accountEmail = "";
 function prefillEmail(){
   const email = accountEmail;
@@ -602,8 +605,8 @@ function startTerminalSequence(){
       if (!isTouch) { inputEl && inputEl.focus(); }
       if (isTouch) enableMobileIME();
       if (!isAndroid) renderMirror();
-      promptReady = true;
-      prefillEmail();
+      // the ">" appears first, then (signed in) the email a moment later
+      setTimeout(() => { promptReady = true; prefillEmail(); }, 450);
     });
   }, 300);
 }

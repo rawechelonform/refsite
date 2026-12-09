@@ -1,21 +1,23 @@
-// reg-banner.js — after signing up for the Glitch Report, the sign-up page
-// sends people back here with ?registration=complete → show
-// "registration complete." at the bottom of the screen for a moment, then tidy
-// the address. (The artist page has its own copy of this.)
+// reg-banner.js — after signing up, the sign-up page sends people back here:
+//   ?registration=complete (Glitch Report) → "registration complete." at the bottom
+//   ?registration=list (NOTIFY ME / batch alerts) → "You're on the list." at the top
+// It shows for a moment, then the address is tidied. (The artist page has its own copy of this.)
 (function () {
   const params = new URLSearchParams(location.search);
-  if (params.get("registration") !== "complete") return;
+  const kind = params.get("registration");
+  if (kind !== "complete" && kind !== "list") return;
+  const list = kind === "list";           // NOTIFY ME (batch alerts) sign-up
   const banner = document.createElement("div");
-  banner.className = "reg-banner";
+  banner.className = list ? "reg-banner is-top" : "reg-banner";
   banner.setAttribute("role", "status");
-  banner.textContent = "registration complete.";
+  banner.textContent = list ? "You're on the list." : "registration complete.";
   document.body.appendChild(banner);
   requestAnimationFrame(() => banner.classList.add("show"));
-  setTimeout(() => banner.classList.remove("show"), 2200);
+  setTimeout(() => banner.classList.remove("show"), list ? 3200 : 2200);
   setTimeout(() => {
     banner.remove();
     params.delete("registration");
     const qs = params.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
-  }, 2600);
+  }, list ? 3600 : 2600);
 })();

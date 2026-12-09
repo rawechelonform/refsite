@@ -422,7 +422,7 @@ html.ios-safari #typed .cursor-block {
    just to its left. Middle column = the text's width; the side columns
    share what's left equally, which keeps the text centered. */
 @media (min-width: 880px) {
-  :root { --glitch-shift: 90px; } /* ← how far right of center the text sits */
+  :root { --glitch-shift: 40px; } /* ← how far right of center the text sits */
   .wrap {
     grid-template-columns: minmax(120px, 1fr) minmax(0, max-content) minmax(120px, 1fr);
     gap: 12px;
@@ -445,7 +445,7 @@ html.ios-safari #typed .cursor-block {
     --k: calc(100vw / 1920);
     --term-font-size: calc(20 * var(--k));
     --term-gap: calc(8 * var(--k));
-    --glitch-shift: calc(90 * var(--k));
+    --glitch-shift: calc(40 * var(--k));
   }
   .wrap {
     grid-template-columns: minmax(calc(120 * var(--k)), 1fr) minmax(0, max-content) minmax(calc(120 * var(--k)), 1fr);
