@@ -777,6 +777,27 @@ html.zoom-open body { overflow: hidden; }
   .zoom-thumb.is-current { width: 46px; }
 }
 
+/* "registration complete." after a NOTIFY ME sign-up (reg-banner.js) —
+   same as the Common Hall */
+.reg-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 9999;
+  padding: 8px 14px;
+  color: #fff;
+  font: italic 13px ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  letter-spacing: .02em;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .7);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.reg-banner.show { opacity: 1; }
+html.has-buybar .reg-banner { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); } /* above the phone purchase bar */
+
 /* =========================
    PHONE PURCHASE BAR (product-buybar.js)
    ========================= */

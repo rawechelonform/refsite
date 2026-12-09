@@ -14,6 +14,21 @@ const NEXT_URL = (() => {
   return FALLBACK_URL;
 })();
 const GO_HOLD_MS = 600;
+
+// < back > → the page you came from (Common Hall, a product page, the
+// artist page…). Opened in a new tab or typed in directly → the artist page.
+(() => {
+  const back = document.querySelector(".back-fixed");
+  if (!back) return;
+  try {
+    const ref = document.referrer ? new URL(document.referrer) : null;
+    if (ref && ref.origin === location.origin && !/glitchreport/i.test(ref.pathname)) {
+      ref.searchParams.delete("registration");
+      back.href = ref.href;
+      back.setAttribute("aria-label", "Back");
+    }
+  } catch {}
+})();
 const SPRITE_PATH = "avatar/avatar_intro.png";
 
 // Diagnostics
@@ -555,16 +570,37 @@ function ensureIOSChromeCE(){
 const STATIC_TEXT = LIST === "batch" ? "BATCH ALERT REGISTRATION //" : "GLITCH REPORT REGISTRATION //";
 const TYPED_TEXT  = " ENTER EMAIL + PRESS ENTER";
 
-// Signed in to a REF account → their email is already typed in (they can
-// still change it). Only fills an empty prompt, once it has appeared.
-let promptReady = false, accountEmail = "";
+// Signed in to a REF account → their email types itself into the prompt,
+// letter by letter like the line above, once that line has finished (they
+// can still change it). Only fills an empty prompt. If they start typing
+// while it's going, the rest appears at once.
+let promptReady = false, accountEmail = "", prefillStarted = false;
+function setPromptText(text){
+  inputEl.value = text;
+  try { inputEl.setSelectionRange(text.length, text.length); } catch(_) {}
+  if (ceEl) { ceEl.textContent = text; ceEl._paint && ceEl._paint(); }
+  if (!isAndroid) renderMirror();
+}
 function prefillEmail(){
   const email = accountEmail;
-  if (!promptReady || !email || submittedUI || !inputEl || (inputEl.value || "").trim()) return;
-  inputEl.value = email;
-  try { inputEl.setSelectionRange(email.length, email.length); } catch(_) {}
-  if (ceEl) { ceEl.textContent = email; ceEl._paint && ceEl._paint(); }
-  if (!isAndroid) renderMirror();
+  if (prefillStarted || !promptReady || !email || submittedUI || !inputEl || (inputEl.value || "").trim()) return;
+  prefillStarted = true;
+  let i = 0, stopped = false;
+  const finish = () => {
+    if (stopped) return;
+    stopped = true;
+    if (!submittedUI) setPromptText(email);
+    inputEl.removeEventListener("keydown", finish, true);
+  };
+  inputEl.addEventListener("keydown", finish, true);   // they started typing
+  setTimeout(function step(){
+    if (stopped || submittedUI) return;
+    if ((inputEl.value || "") !== email.slice(0, i)) return finish(); // changed by them
+    i++;
+    setPromptText(email.slice(0, i));
+    if (i < email.length) setTimeout(step, 50);         // same speed as the line above
+    else finish();
+  }, 350);
 }
 import("./account.js?v=5").then(() => {
   window.refAccount && window.refAccount.onChange((user) => {
